@@ -15,15 +15,14 @@
     "email": "kapoorkrish0711@gmail.com",
     "phone": "+91 7860773162",
     "photo": "./assets/krish-photo.jpg",
-    "photoCaption": "Krish Kapoor on stage at Daastan — Stories That Shape Us",
+    "photoCaption": "Krish Kapoor",
     "summary": "B.Tech student in Artificial Intelligence & Data Science at USAR, GGSIPU with deep learning research experience at IIT (BHU) Varanasi and production mobile engineering experience at Perfect Base AU Pty Ltd. Specialized in multi-agent AI systems, vision & metric learning pipelines, reinforcement learning, and full-stack Flutter/Firebase products.",
     "links": [
       {
         "id": "linkedin",
         "label": "LinkedIn",
-        "value": "Add LinkedIn URL",
-        "url": "",
-        "pendingHint": "Pending LinkedIn profile URL"
+        "value": "in/krish-kapoor-b905ab28b",
+        "url": "https://www.linkedin.com/in/krish-kapoor-b905ab28b/"
       },
       {
         "id": "github",

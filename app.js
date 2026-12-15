@@ -634,6 +634,43 @@
     });
   }
 
+  /* ==================== Contact Me Modal ==================== */
+  function openContactModal() {
+    if (!state.data) return;
+    const b = state.data.basics;
+    const grid = $('contact-quick-links');
+    grid.innerHTML = '';
+
+    const emailLink = el('a', 'contact-quick-card');
+    emailLink.href = `mailto:${b.email}`;
+    emailLink.append(el('span', 'contact-label', 'Email Direct'), el('span', '', b.email));
+    grid.appendChild(emailLink);
+
+    const phoneLink = el('a', 'contact-quick-card');
+    phoneLink.href = `tel:${b.phone.replace(/\s+/g, '')}`;
+    phoneLink.append(el('span', 'contact-label', 'Phone / Call'), el('span', '', b.phone));
+    grid.appendChild(phoneLink);
+
+    (b.links || []).slice(0, 2).forEach((lnk) => {
+      if (!lnk.url) return;
+      const card = el('a', 'contact-quick-card');
+      card.href = lnk.url;
+      card.target = '_blank';
+      card.rel = 'noopener noreferrer';
+      card.append(el('span', 'contact-label', lnk.label), el('span', '', `${lnk.value} ↗`));
+      grid.appendChild(card);
+    });
+
+    $('contact-modal').hidden = false;
+    document.body.style.overflow = 'hidden';
+    $('contact-name').focus();
+  }
+
+  function closeContactModal() {
+    $('contact-modal').hidden = true;
+    document.body.style.overflow = '';
+  }
+
   /* ==================== Command Palette (Ctrl + K) ==================== */
   function getCommands() {
     const cmds = [
@@ -642,6 +679,8 @@
       { label: 'Jump to Skills Matrix', cat: 'Section', run: () => location.hash = '#skills' },
       { label: 'Jump to Education', cat: 'Section', run: () => location.hash = '#education' },
       { label: 'Jump to Leadership & Extracurriculars', cat: 'Section', run: () => location.hash = '#leadership' },
+      { label: 'Contact Me (Email / Phone / LinkedIn)', cat: 'Action', run: () => openContactModal() },
+      { label: 'Download Resume PDF', cat: 'Action', run: () => $('download-resume-btn').click() },
       { label: 'Copy Email (kapoorkrish0711@gmail.com)', cat: 'Action', run: () => copyText(state.data.basics.email, 'Email') },
       { label: 'Toggle Light / Dark Theme', cat: 'Action', run: () => applyTheme(state.theme === 'dark' ? 'light' : 'dark') },
       { label: 'Print / Save Resume as PDF', cat: 'Action', run: () => window.print() }
@@ -747,6 +786,26 @@
     $('cmd-backdrop').addEventListener('click', (e) => {
       if (e.target === $('cmd-backdrop')) closeCmdPalette();
     });
+
+    $('contact-me-btn').addEventListener('click', openContactModal);
+    $('contact-close-btn').addEventListener('click', closeContactModal);
+    $('contact-modal').addEventListener('click', (e) => {
+      if (e.target === $('contact-modal')) closeContactModal();
+    });
+    $('contact-copy-email-btn').addEventListener('click', () => {
+      if (state.data) copyText(state.data.basics.email, 'Email');
+    });
+    $('contact-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!state.data) return;
+      const name = $('contact-name').value.trim();
+      const subject = $('contact-subject').value.trim();
+      const message = $('contact-message').value.trim();
+      const body = `Hi Krish,\n\n${message}\n\nBest regards,\n${name}`;
+      const mailto = `mailto:${state.data.basics.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailto;
+      showToast('Opening your email app with pre-filled message...');
+    });
     $('cmd-input').addEventListener('input', (e) => {
       state.cmdSelected = 0;
       renderCmdList(e.target.value);
@@ -762,6 +821,7 @@
 
       if (e.key === 'Escape') {
         if (!$('cmd-backdrop').hidden) closeCmdPalette();
+        else if (!$('contact-modal').hidden) closeContactModal();
         else if (state.wfModal.open) closeWorkflowModal();
         return;
       }
