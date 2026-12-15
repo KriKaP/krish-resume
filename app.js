@@ -70,13 +70,24 @@
     const steps = getStepsForItem(item, 0);
     if (!steps.length) return null;
 
-    const wrap = el('div', 'mini-pipeline');
-    const head = el('div', 'mini-pipeline-head');
-    const label = el('span', 'mini-pipeline-label', `Workflow · ${wf.pattern}`);
-    const openBtn = el('button', 'btn btn-accent btn-sm no-print', 'Open Interactive Workflow');
+    const wrap = el('div', 'wf-bar');
+    const top = el('div', 'wf-bar-top');
+    const label = el('span', 'wf-bar-pattern', `Workflow: ${wf.pattern}`);
+
+    const actions = el('div', 'wf-bar-actions no-print');
+    const toggleBtn = el('button', 'btn btn-ghost btn-sm', 'Preview Steps ▾');
+    toggleBtn.type = 'button';
+    toggleBtn.setAttribute('aria-expanded', 'false');
+
+    const openBtn = el('button', 'btn btn-accent btn-sm', 'Workflow Studio');
     openBtn.type = 'button';
     openBtn.addEventListener('click', () => openWorkflowModal(wfIndex));
-    head.append(label, openBtn);
+
+    actions.append(toggleBtn, openBtn);
+    top.append(label, actions);
+
+    const drawer = el('div', 'wf-drawer');
+    drawer.hidden = true;
 
     const row = el('div', 'mini-steps-row');
     const detailBox = el('div', 'mini-step-detail');
@@ -104,7 +115,16 @@
     });
 
     setMiniStep(0);
-    wrap.append(head, row, detailBox);
+    drawer.append(row, detailBox);
+
+    toggleBtn.addEventListener('click', () => {
+      const opening = drawer.hidden;
+      drawer.hidden = !opening;
+      toggleBtn.textContent = opening ? 'Hide Steps ▴' : 'Preview Steps ▾';
+      toggleBtn.setAttribute('aria-expanded', String(opening));
+    });
+
+    wrap.append(top, drawer);
     return wrap;
   }
 
@@ -246,6 +266,7 @@
         renderProjectFilters(data);
         renderProjects(data);
         applySkillHighlightState();
+        initScrollReveal();
       });
       tabs.appendChild(btn);
     });
@@ -540,7 +561,9 @@
       wrap.appendChild(node);
 
       if (idx < steps.length - 1) {
-        wrap.appendChild(el('span', 'wf-arrow', '→'));
+        const arrow = el('span', 'wf-arrow', '→');
+        if (idx === activeIdx) arrow.classList.add('active-edge');
+        wrap.appendChild(arrow);
       }
       pipeline.appendChild(wrap);
     });
@@ -729,6 +752,34 @@
     });
   }
 
+  function initScrollReveal() {
+    const targets = document.querySelectorAll('.entry-card, .skill-group, .edu-card, .leadership-card');
+    if (!targets.length) return;
+
+    if (!('IntersectionObserver' in window)) {
+      targets.forEach((t) => t.classList.add('is-visible'));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+    );
+
+    targets.forEach((node, idx) => {
+      node.classList.add('reveal');
+      node.style.transitionDelay = `${(idx % 4) * 55}ms`;
+      observer.observe(node);
+    });
+  }
+
   async function init() {
     applyTheme(state.theme);
 
@@ -745,6 +796,7 @@
       renderProjects(data);
       renderSkills(data);
       renderEducationAndLeadership(data);
+      initScrollReveal();
     } catch (err) {
       showToast('Failed to load data/resume.json — serve over HTTP to preview.');
       console.error(err);
