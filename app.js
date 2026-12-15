@@ -698,8 +698,8 @@
   function getCommands() {
     const cmds = [
       { label: 'Jump to Experience', cat: 'Section', run: () => location.hash = '#experience' },
-      { label: 'Jump to Projects & Workflows', cat: 'Section', run: () => location.hash = '#projects' },
-      { label: 'Jump to Skills Matrix', cat: 'Section', run: () => location.hash = '#skills' },
+      { label: 'Jump to Projects', cat: 'Section', run: () => location.hash = '#projects' },
+      { label: 'Jump to Skills', cat: 'Section', run: () => location.hash = '#skills' },
       { label: 'Jump to Education', cat: 'Section', run: () => location.hash = '#education' },
       { label: 'Jump to Leadership & Extracurriculars', cat: 'Section', run: () => location.hash = '#leadership' },
       { label: 'Contact Me (Email / Phone / LinkedIn)', cat: 'Action', run: () => openContactModal() },
