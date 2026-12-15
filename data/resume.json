@@ -1,0 +1,676 @@
+{
+  "meta": {
+    "title": "Krish Kapoor — Interactive Digital Resume",
+    "description": "Interactive digital resume for Krish Kapoor (KriKaP): B.Tech AI & Data Science (USAR, GGSIPU), IIT (BHU) Research Intern, Perfect Base AU App Developer Intern, Agentic AI & Deep Learning Engineer.",
+    "siteUrl": "https://krikap.github.io/krish-resume/",
+    "repoName": "krish-resume"
+  },
+  "basics": {
+    "name": "Krish Kapoor",
+    "handle": "KriKaP",
+    "headline": "AI & Software Engineer · Agentic AI, Deep Learning & Cross-Platform Systems",
+    "subheadline": "B.Tech AI & Data Science @ USAR, GGSIPU · College President (USAR) · Ex-Research Intern @ IIT (BHU) · Ex-App Developer Intern @ Perfect Base AU",
+    "status": "Open to AI / SWE Opportunities",
+    "location": "East Delhi, India",
+    "email": "kapoorkrish0711@gmail.com",
+    "phone": "+91 7860773162",
+    "photo": "./assets/krish-photo.jpg",
+    "photoCaption": "Krish Kapoor on stage at Daastan — Stories That Shape Us",
+    "summary": "B.Tech student in Artificial Intelligence & Data Science at USAR, GGSIPU with deep learning research experience at IIT (BHU) Varanasi and production mobile engineering experience at Perfect Base AU Pty Ltd. Specialized in multi-agent AI systems, vision & metric learning pipelines, reinforcement learning, and full-stack Flutter/Firebase products.",
+    "links": [
+      {
+        "id": "linkedin",
+        "label": "LinkedIn",
+        "value": "Add LinkedIn URL",
+        "url": "",
+        "pendingHint": "Pending LinkedIn profile URL"
+      },
+      {
+        "id": "github",
+        "label": "GitHub",
+        "value": "github.com/KriKaP",
+        "url": "https://github.com/KriKaP"
+      },
+      {
+        "id": "itch",
+        "label": "Itch.io",
+        "value": "krishxx.itch.io",
+        "url": "https://krishxx.itch.io/the-pixel-adventure"
+      }
+    ],
+    "quickStats": [
+      { "value": "IIT (BHU)", "label": "Deep Learning Research Intern" },
+      { "value": "Perfect Base AU", "label": "Flutter & Firebase Intern" },
+      { "value": "8.0 CGPA", "label": "B.Tech AI & Data Science" },
+      { "value": "7 Builds", "label": "Interactive Workflows Included" }
+    ]
+  },
+  "education": [
+    {
+      "degree": "B.Tech in Artificial Intelligence and Data Science",
+      "institution": "Guru Gobind Singh Indraprastha University, East Delhi Campus",
+      "school": "University School of Automation and Robotics (USAR)",
+      "period": "Aug 2023 – Present",
+      "metric": "CGPA: 8.0"
+    },
+    {
+      "degree": "Senior Secondary (CBSE)",
+      "institution": "Gov Sarvodaya Co-Ed Senior Secondary School, East Delhi",
+      "school": "CBSE Board",
+      "period": "Apr 2021 – Mar 2023",
+      "metric": "Completed"
+    }
+  ],
+  "experience": [
+    {
+      "id": "iit-bhu-goat-verification",
+      "role": "Research Intern",
+      "organization": "Indian Institute of Technology (BHU), Varanasi",
+      "projectTitle": "Automated Goat Verification via Multi-stage Deep Learning Pipeline",
+      "location": "Varanasi, India",
+      "period": "Jun 2025 – Oct 2025",
+      "mentor": "Under Dr. Sanjay Kumar Singh",
+      "category": "Deep Learning & CV",
+      "url": "",
+      "linkLabel": "Project Link",
+      "highlights": [
+        "Co-developed \"Automated Goat Verification via Multi-stage Deep Learning Pipeline\" (YOLOv8, CLIP, Triplet Loss) under Dr. Sanjay Kumar Singh, using PyTorch with attention-based architectures.",
+        "Implemented few-shot biometric verification via CLIP feature extraction and Triplet Loss, with model pruning for inference efficiency."
+      ],
+      "tags": ["PyTorch", "YOLOv8", "CLIP", "Triplet Loss", "Metric Learning", "Few-Shot Learning", "Computer Vision", "CNN"],
+      "workflow": {
+        "title": "Multi-Stage Few-Shot Biometric Verification Pipeline",
+        "pattern": "Detect → Attend & Embed → Metric Margin → Pruned Few-Shot Match",
+        "description": "End-to-end computer vision pipeline built in PyTorch to detect livestock subjects, extract attention-weighted CLIP descriptors, shape discriminative embeddings with Triplet Loss, and verify identities under few-shot constraints.",
+        "steps": [
+          {
+            "step": "01",
+            "phase": "Detection",
+            "title": "Subject & ROI Localization",
+            "module": "YOLOv8 Detector",
+            "detail": "Detects and crops the goat head/muzzle biometric region of interest from raw field frames to remove background clutter before embedding.",
+            "input": "Raw camera frame",
+            "output": "Cropped normalized ROI tensor"
+          },
+          {
+            "step": "02",
+            "phase": "Representation",
+            "title": "CLIP + Attention Feature Extraction",
+            "module": "PyTorch Attention Backbone",
+            "detail": "Passes cropped ROIs through CLIP visual feature extractors augmented with attention-based layers to emphasize fine biometric textures.",
+            "input": "Normalized ROI crop",
+            "output": "L2-normalized feature vector"
+          },
+          {
+            "step": "03",
+            "phase": "Metric Learning",
+            "title": "Triplet Loss Embedding Alignment",
+            "module": "Anchor / Positive / Negative Triplets",
+            "detail": "Optimizes L = max(d(a, p) - d(a, n) + margin, 0), pulling embeddings of the same goat together while pushing distinct individuals apart.",
+            "input": "(Anchor, Positive, Negative) batch",
+            "output": "Discriminative biometric embedding space"
+          },
+          {
+            "step": "04",
+            "phase": "Verification & Compression",
+            "title": "Few-Shot Matching & Model Pruning",
+            "module": "Cosine Gallery Matcher + Pruned Weights",
+            "detail": "Matches unseen test samples against a small few-shot gallery using embedding distance while applying model pruning for faster, lightweight inference.",
+            "input": "Query embedding + few-shot gallery",
+            "output": "Identity decision + confidence score"
+          }
+        ],
+        "techPillars": [
+          { "label": "Detector", "value": "YOLOv8" },
+          { "label": "Backbone", "value": "CLIP + Attention" },
+          { "label": "Objective", "value": "Triplet Loss" },
+          { "label": "Optimization", "value": "Model Pruning" }
+        ]
+      }
+    },
+    {
+      "id": "perfectbase-crew",
+      "role": "App Developer Intern",
+      "organization": "Perfect Base AU Pty Ltd., Australia",
+      "projectTitle": "Perfectbase Crew — Workforce, GPS & Payroll Platform",
+      "location": "Remote (Australia)",
+      "period": "July 2026 – October 2026",
+      "mentor": "Production Cross-Platform App",
+      "category": "Full-Stack / Mobile",
+      "url": "https://github.com/KriKaP/Perfectbase-Crew-Attendance-Manager",
+      "linkLabel": "github.com/KriKaP/Perfectbase-Crew-Attendance-Manager",
+      "highlights": [
+        "Independently built \"Perfectbase Crew\", a cross-platform workforce management app for construction/labour businesses using Flutter and Firebase.",
+        "Architected role-based auth (Firebase Phone OTP) with granular Cloud Firestore security rules, and a real-time attendance system (clock in/out, breaks, overtime, admin edits).",
+        "Built admin/worker dashboards with a custom wage calculator, live GPS tracking, and automated PDF payroll reports; resolved data-integrity bugs via isolated partial writes."
+      ],
+      "tags": ["Flutter", "Firebase", "Cloud Firestore", "Dart", "UI/UX Design"],
+      "workflow": {
+        "title": "Auth Routing, Shift-Scoped GPS & Automated PDF Payroll",
+        "pattern": "Phone OTP → Role Shell → 25m Shift GPS → Isolated Partial Writes → PDF Payroll",
+        "description": "Single-tenant production workforce platform combining allowlisted role routing, privacy-first shift-only GPS telemetry, and automated Navy/Gold branded PDF payroll & invoice generation.",
+        "tabs": [
+          {
+            "id": "gps-attendance",
+            "label": "Shift-Scoped GPS & Attendance",
+            "steps": [
+              {
+                "step": "01",
+                "phase": "Clock In",
+                "title": "High-Accuracy Site Capture",
+                "module": "LocationService + WorkerHomeScreen",
+                "detail": "Worker taps Clock In; Geolocator captures initial lat/lng and upserts attendance/{workerId}_{yyyy-MM-dd} with isClockedIn: true.",
+                "input": "Worker tap + GPS fix",
+                "output": "Firestore attendance doc created"
+              },
+              {
+                "step": "02",
+                "phase": "Live Shift",
+                "title": "25m Distance-Filtered Stream",
+                "module": "Cloud Firestore Live Stream",
+                "detail": "While clocked in, position updates every 25m of movement stream to Admin's Live GPS tab with one-tap Google Maps pin.",
+                "input": "Movement >= 25m",
+                "output": "liveLat, liveLng, liveUpdatedAt"
+              },
+              {
+                "step": "03",
+                "phase": "Clock Out",
+                "title": "Privacy-First Tracking Shutdown",
+                "module": "LocationService.stopTracking()",
+                "detail": "Immediately terminates GPS listener on Clock Out, sets isClockedIn: false, and removes the worker from Admin Live GPS.",
+                "input": "Clock Out event",
+                "output": "GPS stopped · Shift sealed"
+              },
+              {
+                "step": "04",
+                "phase": "Data Integrity",
+                "title": "Isolated Partial Writes & Admin Edits",
+                "module": "FirestoreService + firestore.rules",
+                "detail": "Uses isolated field-level partial writes so concurrent status edits, breaks, and overtime logs never overwrite unrelated attendance fields.",
+                "input": "Break / overtime / admin edit",
+                "output": "Conflict-safe Firestore patch"
+              }
+            ]
+          },
+          {
+            "id": "auth-routing",
+            "label": "Auth & Role Routing",
+            "steps": [
+              {
+                "step": "01",
+                "phase": "Verification",
+                "title": "E.164 Phone & 6-Digit SMS OTP",
+                "module": "PhoneLoginScreen → OtpScreen",
+                "detail": "Authenticates crew members via Firebase Phone Auth with zero passwords to remember on job sites.",
+                "input": "E.164 phone + SMS OTP",
+                "output": "Verified Firebase UID"
+              },
+              {
+                "step": "02",
+                "phase": "Allowlist Check",
+                "title": "Role Resolution Gate",
+                "module": "AuthService._resolveAppUser()",
+                "detail": "Checks AppConfig.adminPhoneNumber for Admin role, otherwise verifies phone exists in workers collection or throws NoAccessException.",
+                "input": "Verified UID + phone",
+                "output": "Admin / Worker / Blocked"
+              },
+              {
+                "step": "03",
+                "phase": "Local Lock",
+                "title": "Optional Biometric Gate",
+                "module": "BiometricGateScreen (local_auth)",
+                "detail": "On returning sessions, optionally unlocks via Face ID or Fingerprint before entering the workspace.",
+                "input": "Biometric challenge",
+                "output": "SessionStatus.signedIn"
+              },
+              {
+                "step": "04",
+                "phase": "Workspace",
+                "title": "Role-Isolated Navigation Shells",
+                "module": "AdminShell (5 Tabs) / WorkerShell (4 Tabs)",
+                "detail": "Routes admins to Dashboard, Crew, Attendance, Live GPS, Reports; workers to Home, Attendance, Invoices, Profile.",
+                "input": "isAdmin flag",
+                "output": "Scoped UI + Firestore rules"
+              }
+            ]
+          },
+          {
+            "id": "payroll-pdf",
+            "label": "Wage & PDF Engine",
+            "steps": [
+              {
+                "step": "01",
+                "phase": "Shift Classification",
+                "title": "Base Pay Evaluation",
+                "module": "AttendanceModel.earnings()",
+                "detail": "Maps attendance type: Full Day -> dailyRate, Half Day -> dailyRate / 2, Absent -> 0.",
+                "input": "AttendanceType + dailyRate",
+                "output": "Base daily pay"
+              },
+              {
+                "step": "02",
+                "phase": "Overtime & Allowances",
+                "title": "Custom Wage Calculation",
+                "module": "AttendanceModel + Deductions",
+                "detail": "Computes Daily Earnings = Base Pay + (overtimeHours * overtimeHourlyRate) + allowance; Net Pay = Sum(Daily) - Sum(Deductions).",
+                "input": "Overtime, allowance, deductions",
+                "output": "Itemized net payout"
+              },
+              {
+                "step": "03",
+                "phase": "PDF Rendering",
+                "title": "Branded Invoices & Payroll Reports",
+                "module": "lib/services/pdf_service.dart",
+                "detail": "Generates Navy (#1B2430) & Gold (#C9A227) PDFs for worker monthly tax invoices, date-range exports, and company summaries.",
+                "input": "Period payroll aggregate",
+                "output": "Shareable / printable PDF"
+              }
+            ]
+          }
+        ],
+        "techPillars": [
+          { "label": "Auth", "value": "Firebase Phone OTP + Biometrics" },
+          { "label": "GPS Filter", "value": "25m Shift-Scoped" },
+          { "label": "Security", "value": "7-Collection Firestore Rules" },
+          { "label": "PDF Engine", "value": "Automated Tax Invoices" }
+        ]
+      }
+    }
+  ],
+  "projects": [
+    {
+      "id": "astra-cloud-agent",
+      "name": "Astra Cloud Agent: Agentic AI for Cloud Resource Management",
+      "badge": "RL + CloudSim 7.0",
+      "category": "Agentic AI",
+      "url": "https://github.com/KriKaP/Astra-Cloud-Agent",
+      "linkLabel": "github.com/KriKaP/Astra-Cloud-Agent",
+      "summary": "Autonomous VM-scaling broker built on CloudSim 7.0 (Java 21) using tabular Q-learning with valid-action masking, cooldowns, and frozen-policy evaluation across a 48-cloudlet benchmark.",
+      "highlights": [
+        "Co-developed an autonomous VM-scaling broker in CloudSim 7.0 (Java) that scales VMs up or down from live backlog and arrival signals, benchmarked against static 2-VM and 6-VM baselines and a rule-based agent on the same 48-cloudlet workload.",
+        "Implemented a tabular Q-learning agent (36 states, 3 actions) with valid-action masking, scaling cooldowns and a frozen-policy evaluation protocol, trained over 20 episodes with decaying ε-greedy exploration.",
+        "Achieved a makespan within 1.6% of the peak 6-VM baseline while using 18.7% fewer VM resources, and improved average response time by 6.3% over the rule-based broker."
+      ],
+      "tags": ["Java", "CloudSim 7.0", "Q-Learning", "Artificial Intelligence"],
+      "workflow": {
+        "title": "4-Way CloudSim Benchmark & Tabular Q-Learning Control Loop",
+        "pattern": "Workload (48 Cloudlets) → Discretize State (36) → Action Masking → Bellman Update → Frozen Eval",
+        "description": "Deterministic simulation workflow comparing fixed 2-VM, fixed 6-VM, rule-based AgenticBroker, and LearningAgenticBroker under identical seed-42 arrivals.",
+        "steps": [
+          {
+            "step": "01",
+            "phase": "Workload",
+            "title": "Deterministic Cloudlet Arrival Stream",
+            "module": "WorkloadGenerator (Seed 42)",
+            "detail": "Generates 48 scheduled cloudlets under GRADUAL_INCREASE so every broker strategy faces identical task lengths and arrival times.",
+            "input": "Seed 42 · GRADUAL_INCREASE",
+            "output": "48 scheduled cloudlets"
+          },
+          {
+            "step": "02",
+            "phase": "State Encoding",
+            "title": "36-State Discretization",
+            "module": "LearningPolicy.java",
+            "detail": "Maps live telemetry into 4x3x3 = 36 states: Backlog/active VM (4 buckets), Recent arrival intensity (3 buckets), and Recent avg wait time (3 buckets).",
+            "input": "Queue backlog, arrivals, wait time",
+            "output": "Discrete state s in [0..35]"
+          },
+          {
+            "step": "03",
+            "phase": "Policy & Guardrails",
+            "title": "Valid-Action Masking & Cooldowns",
+            "module": "LearningAgenticBroker.java",
+            "detail": "Selects MAINTAIN, SCALE_UP, or SCALE_DOWN via decaying ε-greedy (ε: 0.30 -> 0.05) while masking invalid actions at VM bounds [1..6] and enforcing cooldowns.",
+            "input": "State s + active VM count [1..6]",
+            "output": "Masked scaling action a"
+          },
+          {
+            "step": "04",
+            "phase": "Learning",
+            "title": "Bellman Update Across 20 Episodes",
+            "module": "Q-Table (36 x 3 = 108 entries)",
+            "detail": "Updates Q(s,a) with α = 0.20 and γ = 0.80 using congestion, allocation cost, and action penalties over 20 training episodes (716 total updates).",
+            "input": "Reward r + next state s'",
+            "output": "Updated Q-table (716 updates)"
+          },
+          {
+            "step": "05",
+            "phase": "Evaluation",
+            "title": "Frozen-Policy Benchmark Verification",
+            "module": "LearningComparisonRunner.java",
+            "detail": "Disables exploration and freezes Q-updates (verified 716 before = 716 after) to benchmark makespan, response time, wait time, and time-avg VMs.",
+            "input": "Frozen Q-table policy",
+            "output": "18.7% fewer VMs · 1.6% makespan delta"
+          }
+        ],
+        "benchmark": {
+          "note": "48-Cloudlet GRADUAL_INCREASE Benchmark (Seed 42, CloudSim time units — lower is better)",
+          "strategies": ["Baseline (2 VMs)", "Baseline (6 VMs)", "Rule-Based Agent", "Q-Learning Agent"],
+          "metrics": [
+            { "id": "makespan", "label": "Makespan", "unit": "sim units", "values": [8194.98, 3297.24, 3400.97, 3350.05], "highlight": "Within 1.6% of 6-VM peak" },
+            { "id": "response", "label": "Avg Response Time", "unit": "sim units", "values": [3275.17, 870.44, 1092.31, 1023.51], "highlight": "6.3% faster than Rule-Based" },
+            { "id": "wait", "label": "Avg Waiting Time", "unit": "sim units", "values": [2938.66, 533.93, 755.80, 687.01], "highlight": "9.1% lower wait than Rule-Based" },
+            { "id": "avgVms", "label": "Time-Avg VMs", "unit": "VMs", "values": [2.00, 6.00, 4.75, 4.88], "highlight": "18.7% fewer VMs than 6-VM" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "agentic-browser-surfer",
+      "name": "Agentic AI Browser Surfer",
+      "badge": "Playwright + Gemini",
+      "category": "Agentic AI",
+      "url": "https://github.com/KriKaP/Agentic-AI-browser-Surfer",
+      "linkLabel": "github.com/KriKaP/Agentic-AI-browser-Surfer",
+      "summary": "Autonomous web-browsing agent powered by Playwright Chromium, compact @eN DOM perception, and Google Gemini / local Ollama LLMs inside a guarded 5-phase control loop.",
+      "highlights": [
+        "Built an autonomous AI browser agent that navigates websites, fills forms, and completes multi-step tasks from natural language instructions.",
+        "Implemented a Perceive → Reason → Act architecture using Playwright and Google Gemini/Ollama for DOM-driven decision-making and browser automation.",
+        "Added reliability features including vision fallback, loop detection, and CAPTCHA recovery for robust autonomous navigation."
+      ],
+      "tags": ["Python", "Playwright", "Gemini", "Artificial Intelligence"],
+      "workflow": {
+        "title": "Guarded 5-Phase Control Loop: Perceive → Reason → Validate → Act → Evaluate",
+        "pattern": "DOM @eN Parse → Gemini/Ollama Tool Call → Safety Gate → Playwright Action → Retry/Circuit Breaker",
+        "description": "Replaces brittle hardcoded selectors with indexed DOM ElementRefs (@e1, @e2...), sliding-window memory, and multi-layer safety guardrails.",
+        "steps": [
+          {
+            "step": "01",
+            "phase": "PERCEIVE",
+            "title": "Compact DOM Parsing & Anomaly Guards",
+            "module": "DOMParser + Screenshot Fallback",
+            "detail": "Extracts visible interactive elements as @eN [role] \"label\" tokens + visible text. Detects search-engine CAPTCHA/sorry pages (routes to Bing) and 3-repeat action loops.",
+            "input": "Live Playwright Chromium page",
+            "output": "PageState (@eN refs + text)"
+          },
+          {
+            "step": "02",
+            "phase": "REASON",
+            "title": "Single-Tool Function Calling",
+            "module": "Gemini 2.0 Flash / Ollama (mistral:7b)",
+            "detail": "Selects one atomic tool from 12 browser/control tools (navigate, click, type_text, extract_text, select_option, scroll, done, fail) with a premature-done guard.",
+            "input": "Goal + PageState + AgentMemory",
+            "output": "Structured tool call + args"
+          },
+          {
+            "step": "03",
+            "phase": "VALIDATE",
+            "title": "Domain & Sensitive-Field Firewall",
+            "module": "ActionValidator (src/safety/validator.py)",
+            "detail": "Enforces http/https schemes, blocked/allowed domain rules, and blocks automated typing into sensitive fields (password, ssn, credit_card, cvv, bank_account, pin).",
+            "input": "Proposed tool call",
+            "output": "Approved or Blocked + error"
+          },
+          {
+            "step": "04",
+            "phase": "ACT",
+            "title": "Stealth Browser Execution & Vision Fallback",
+            "module": "ActionExecutor + Stealth Chromium",
+            "detail": "Executes action with masked navigator.webdriver and 30ms human-like typing delay; triggers Base64 PNG Vision Fallback after 3 consecutive failures.",
+            "input": "Validated action + @eN selector",
+            "output": "DOM mutation / extracted data"
+          },
+          {
+            "step": "05",
+            "phase": "EVALUATE",
+            "title": "Memory, Backoff & Circuit Breaker",
+            "module": "AgentMemory + RetryHandler + CircuitBreaker",
+            "detail": "Updates sliding-window history, applies exponential backoff (0.5 * 2^attempt), trips CircuitBreaker at 5 consecutive tool failures, or triggers EscalationHandler.",
+            "input": "Execution outcome",
+            "output": "Next loop or clean termination"
+          }
+        ],
+        "techPillars": [
+          { "label": "Tool Catalog", "value": "12 Atomic Tools" },
+          { "label": "Vision Fallback", "value": "Triggers after 3 fails" },
+          { "label": "Circuit Breaker", "value": "Trips at 5 fails (30s reset)" },
+          { "label": "LLM Backends", "value": "Gemini 2.0 Flash | Ollama" }
+        ]
+      }
+    },
+    {
+      "id": "fixmycity",
+      "name": "FixMyCity",
+      "badge": "6-Agent Civic AI",
+      "category": "Agentic AI",
+      "url": "",
+      "linkLabel": "Project Link",
+      "summary": "Autonomous multi-agent AI system for civic issue reporting where six specialized agents perceive, deduplicate via Gemini embeddings + GPS, draft work orders, self-audit, and escalate overdue SLAs.",
+      "highlights": [
+        "Co-developed an autonomous multi-agent AI system for civic issue reporting, with six specialized agents that perceive, reason, act, and self-correct with zero human intervention.",
+        "Built a vector-based deduplication engine (Gemini text-embedding-004, cosine similarity ≥ 0.82) with GPS filtering to auto-merge duplicate complaints and elevate urgency.",
+        "Implemented a QC self-review loop and adaptive SLA learning, enabling agents to audit AI-drafted work orders and autonomously escalate overdue tickets without manual tracking."
+      ],
+      "tags": ["Artificial Intelligence", "Gemini", "Python", "Computer Vision"],
+      "workflow": {
+        "title": "Zero-Intervention 6-Agent Civic Reporting & Self-Correction Pipeline",
+        "pattern": "Ingest → Vector Dedup (cos ≥ 0.82 + GPS) → Triage → Draft Work Order → QC Self-Review → Adaptive SLA",
+        "description": "Six collaborating autonomous agents process raw citizen reports end-to-end without manual triage, preventing duplicate tickets and missed SLAs.",
+        "steps": [
+          {
+            "step": "01",
+            "phase": "Agent 1 · Perceive",
+            "title": "Multimodal Report Ingestion",
+            "module": "Intake & Context Agent",
+            "detail": "Parses citizen complaint text, visual evidence, and GPS coordinates into a structured civic incident payload.",
+            "input": "Text + image + GPS coords",
+            "output": "Normalized incident object"
+          },
+          {
+            "step": "02",
+            "phase": "Agent 2 · Deduplicate",
+            "title": "Vector Similarity + GPS Merging",
+            "module": "Gemini text-embedding-004 Engine",
+            "detail": "Embeds complaint semantics with Gemini text-embedding-004 and applies spatial GPS filtering; if cosine similarity >= 0.82, auto-merges duplicates and elevates urgency.",
+            "input": "Embedding vector + lat/lng",
+            "output": "New ticket or merged + boosted urgency"
+          },
+          {
+            "step": "03",
+            "phase": "Agent 3 · Reason",
+            "title": "Department Routing & Priority Scoring",
+            "module": "Triage Reasoning Agent",
+            "detail": "Classifies civic category, municipal department, safety severity, and required repair resources.",
+            "input": "Deduplicated incident + cluster size",
+            "output": "Department + severity tier"
+          },
+          {
+            "step": "04",
+            "phase": "Agent 4 · Act",
+            "title": "Autonomous Work-Order Drafting",
+            "module": "Work-Order Action Agent",
+            "detail": "Drafts actionable municipal work orders with location details, urgency tags, and initial resolution window.",
+            "input": "Routed incident classification",
+            "output": "Drafted work order"
+          },
+          {
+            "step": "05",
+            "phase": "Agent 5 · Self-Correct",
+            "title": "QC Self-Review Audit Loop",
+            "module": "Quality Control Agent",
+            "detail": "Audits AI-drafted work orders for missing details, mismatched priority, or policy violations and loops back for correction before dispatch.",
+            "input": "Draft work order + incident facts",
+            "output": "Verified work order dispatched"
+          },
+          {
+            "step": "06",
+            "phase": "Agent 6 · Learn & Escalate",
+            "title": "Adaptive SLA Monitoring & Escalation",
+            "module": "Adaptive SLA Agent",
+            "detail": "Tracks resolution progress against learned SLA thresholds and autonomously escalates overdue tickets without human tracking.",
+            "input": "Ticket age + historical SLA model",
+            "output": "Autonomous escalation / SLA update"
+          }
+        ],
+        "techPillars": [
+          { "label": "Agents", "value": "6 Specialized Agents" },
+          { "label": "Embeddings", "value": "Gemini text-embedding-004" },
+          { "label": "Dedup Gate", "value": "Cosine >= 0.82 + GPS" },
+          { "label": "Self-Correction", "value": "QC Audit + Adaptive SLA" }
+        ]
+      }
+    },
+    {
+      "id": "ai-checkers-game",
+      "name": "AI Checkers Game",
+      "badge": "Minimax Depth-4",
+      "category": "Game Dev & Search",
+      "url": "https://github.com/KriKaP/AI-Checkers-Game",
+      "linkLabel": "github.com/KriKaP/AI-Checkers-Game",
+      "summary": "Python & Pygame 8x8 desktop Checkers game featuring complete rule validation, multi-jump capture chains, king promotion, a 30s turn timer, and a depth-4 Minimax AI opponent.",
+      "highlights": [
+        "Programmed a complete Checkers desktop game interface in Python handling underlying rules and state validations.",
+        "Architected a challenging computer opponent using the Minimax adversarial search algorithm, implementing depth-limited lookaheads and evaluation metrics."
+      ],
+      "tags": ["Python", "Pygame", "Artificial Intelligence", "DSA"],
+      "workflow": {
+        "title": "60 FPS Turn Loop & Depth-4 Adversarial Minimax Search",
+        "pattern": "60 FPS + 30s Timer → Legal/Multi-Jump Graph → Deepcopy Minimax Tree → Heuristic Eval",
+        "description": "Real-time Pygame loop alternating between human click-based piece selection and recursive depth-4 Minimax tree search.",
+        "steps": [
+          {
+            "step": "01",
+            "phase": "Loop & Timer",
+            "title": "60 FPS Engine & 30s Turn Clock",
+            "module": "main.py (TURN_TIME_LIMIT = 30)",
+            "detail": "Ticks at 60 FPS, tracks per-turn countdown, and automatically switches turn if remaining time reaches 0.",
+            "input": "Frame tick + turn clock",
+            "output": "Active player turn (RED / WHITE)"
+          },
+          {
+            "step": "02",
+            "phase": "Human Input",
+            "title": "Selection & Chained Multi-Jump Traversal",
+            "module": "Game.select() + Board._traverse_left/right()",
+            "detail": "Translates mouse coordinates to (row, col), computes legal diagonal steps & multi-jump captures, renders blue move hints, and crowns kings at back rows.",
+            "input": "Mouse click (x, y)",
+            "output": "Valid move map + board update"
+          },
+          {
+            "step": "03",
+            "phase": "AI Search",
+            "title": "Recursive Depth-4 Minimax Expansion",
+            "module": "minimax/algorithm.py (depth=4)",
+            "detail": "Clones board states via copy.deepcopy in get_all_moves() and alternates Max (WHITE) and Min (RED) players down 4 plies.",
+            "input": "Current 8x8 Board state",
+            "output": "Evaluated game tree"
+          },
+          {
+            "step": "04",
+            "phase": "Evaluation",
+            "title": "Leaf Heuristic & Optimal Move Commit",
+            "module": "Board.evaluate() + game.ai_move()",
+            "detail": "Scores leaves with (white_left - red_left) + 0.5 * (white_kings - red_kings) and commits the optimal successor board.",
+            "input": "Leaf board state (depth == 0 or winner)",
+            "output": "Best AI move executed"
+          }
+        ],
+        "techPillars": [
+          { "label": "Lookahead", "value": "Depth-4 Minimax" },
+          { "label": "Heuristic", "value": "Pieces + 0.5 * Kings" },
+          { "label": "Rules", "value": "Multi-Jump + Kinging" },
+          { "label": "Timer", "value": "30s Turn Countdown" }
+        ]
+      }
+    },
+    {
+      "id": "pixel-adventure",
+      "name": "Pixel Adventure (2D Game)",
+      "badge": "Unity 2D + C#",
+      "category": "Game Dev & Search",
+      "url": "https://krishxx.itch.io/the-pixel-adventure",
+      "linkLabel": "krishxx.itch.io/the-pixel-adventure",
+      "summary": "Interactive 3-level 2D side-scroller platformer built in Unity Engine & C# featuring custom character state controllers, responsive physics, and escalating obstacle design.",
+      "highlights": [
+        "Designed and developed an interactive 3-level 2D side-scroller game using the Unity Engine and C#.",
+        "Programmed responsive player physics, custom character state controllers, level progression logic, and incremental obstacle difficulties."
+      ],
+      "tags": ["C#", "Unity Hub", "UI/UX Design"],
+      "workflow": {
+        "title": "Unity 2D Character State Machine & 3-Level Progression Loop",
+        "pattern": "Player Input → Physics2D & State FSM → Obstacle Hazards → 3-Level Progression",
+        "description": "Tight 2D platformer loop balancing frame-responsive C# movement scripts, animation state transitions, and progressively challenging level geometry.",
+        "steps": [
+          {
+            "step": "01",
+            "phase": "Input & FSM",
+            "title": "Custom Character State Controller",
+            "module": "C# Player State Machine",
+            "detail": "Transitions cleanly between Idle, Running, Jumping, Double-Jump, Falling, and Hit states synchronized with Animator parameters.",
+            "input": "Keyboard / movement input",
+            "output": "Active character state"
+          },
+          {
+            "step": "02",
+            "phase": "Physics",
+            "title": "Responsive 2D Platforming Physics",
+            "module": "Unity Rigidbody2D + Ground Check",
+            "detail": "Applies crisp horizontal acceleration, ground-overlap detection, and tuned jump/gravity impulses for accurate platform control.",
+            "input": "State + FixedUpdate delta",
+            "output": "Resolved velocity & collisions"
+          },
+          {
+            "step": "03",
+            "phase": "Level Design",
+            "title": "Incremental Obstacle & Hazard Pacing",
+            "module": "Levels 1 -> 2 -> 3",
+            "detail": "Scales platform spacing, trap timing, and hazard density across 3 consecutive levels to progressively test player timing.",
+            "input": "Level index (1..3)",
+            "output": "Escalating obstacle layout"
+          },
+          {
+            "step": "04",
+            "phase": "Progression",
+            "title": "Checkpoint, Respawn & Level Transition",
+            "module": "Scene & Progression Manager",
+            "detail": "Handles hazard collision respawns and goal trigger transitions cleanly from Level 1 through Level 3 completion.",
+            "input": "Goal / Hazard trigger",
+            "output": "Next level load or restart"
+          }
+        ],
+        "techPillars": [
+          { "label": "Engine", "value": "Unity 2D + C#" },
+          { "label": "Campaign", "value": "3 Progressive Levels" },
+          { "label": "Controls", "value": "Custom State Controller" },
+          { "label": "Release", "value": "Published on Itch.io" }
+        ]
+      }
+    }
+  ],
+  "skills": [
+    {
+      "category": "Programming Languages",
+      "items": ["Python", "C", "C#", "SQL", "Java", "Dart"]
+    },
+    {
+      "category": "Core Concepts",
+      "items": ["DSA", "DBMS", "Artificial Intelligence", "Computer Vision"]
+    },
+    {
+      "category": "Machine & Deep Learning",
+      "items": ["PyTorch", "ANN", "CNN", "CLIP", "Metric Learning", "Few-Shot Learning", "YOLOv8", "Triplet Loss", "Q-Learning"]
+    },
+    {
+      "category": "Frameworks, Engines & Tools",
+      "items": ["Flutter", "Firebase", "Cloud Firestore", "Playwright", "Gemini", "CloudSim 7.0", "Pygame", "Unity Hub", "Unreal Engine", "Blender", "UI/UX Design"]
+    }
+  ],
+  "leadership": {
+    "roles": [
+      {
+        "title": "College President, University School of Automation and Robotics (USAR)",
+        "period": "Sep 2026 – July 2027"
+      },
+      {
+        "title": "President, Game Dev Guild Students Club",
+        "period": "Aug 2024 – Jan 2026"
+      }
+    ],
+    "highlights": [
+      "Spearheaded a university-wide Gameathon, where students pitched innovative game ideas, fostering creativity and collaboration among participants.",
+      "Organized a Game Development Workshop attended by 60+ participants, covering game design fundamentals and guiding students through building playable projects.",
+      "Held organizational and leadership responsibilities in events including Smart Delhi Ideathon 2025, Smart India Hackathon 2025, Elysian’25, and Clash Of Codes 2025.",
+      "Served in the Core Team of Elysian’24, the annual technical fest of GGSIPU. Contributed to the planning and execution of key fest activities and event coordination."
+    ]
+  }
+}

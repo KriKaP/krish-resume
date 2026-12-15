@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Krish Kapoor — Interactive Digital Resume</title>
+  <meta name="description" content="Interactive digital resume for Krish Kapoor (KriKaP): B.Tech AI &amp; Data Science (USAR, GGSIPU), IIT (BHU) Research Intern, Perfect Base AU App Developer Intern, Agentic AI &amp; Deep Learning Engineer." />
+  <meta name="author" content="Krish Kapoor" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://krikap.github.io/krish-resume/" />
+  <meta property="og:title" content="Krish Kapoor — Interactive Digital Resume" />
+  <meta property="og:description" content="Explore Krish Kapoor's experience, projects, interactive architecture workflows, skills, and leadership." />
+  <meta property="og:image" content="https://krikap.github.io/krish-resume/assets/krish-photo.jpg" />
+
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="ambient-bg no-print" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="navbar no-print">
+    <div class="nav-inner">
+      <a href="#top" class="nav-brand">
+        <span class="brand-badge">KK</span>
+        <span class="brand-text">Krish Kapoor</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary sections">
+        <a href="#experience">Experience</a>
+        <a href="#projects">Projects &amp; Workflows</a>
+        <a href="#skills">Skills</a>
+        <a href="#education">Education</a>
+        <a href="#leadership">Leadership</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span id="active-filter-pill" class="filter-pill" hidden>
+          <span id="active-filter-text"></span>
+          <button id="clear-skill-filter" type="button" aria-label="Clear active skill filter">&times;</button>
+        </span>
+        <button id="open-workflows-btn" class="btn btn-accent btn-sm" type="button" title="Launch Interactive Workflow Studio">
+          Workflow Studio
+        </button>
+        <button id="cmd-open-btn" class="btn btn-ghost btn-sm" type="button" title="Quick Command Palette (Ctrl+K)">
+          <span>Menu</span>
+          <kbd class="kbd">Ctrl+K</kbd>
+        </button>
+        <button id="theme-toggle-btn" class="btn btn-icon" type="button" aria-label="Toggle Light/Dark Theme" title="Toggle Light / Dark Theme">
+          <span id="theme-icon">☀</span>
+        </button>
+        <button id="print-resume-btn" class="btn btn-primary btn-sm" type="button" title="Print or Save as PDF">
+          Print / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- Hero Section -->
+    <section class="hero card-surface" aria-labelledby="hero-name">
+      <div class="hero-grid">
+        <div class="hero-content">
+          <div class="status-row">
+            <span class="status-pill">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="hero-status">Open to AI / SWE Opportunities</span>
+            </span>
+            <span class="location-pill" id="hero-location">East Delhi, India</span>
+          </div>
+
+          <h1 id="hero-name" class="hero-title">Krish Kapoor</h1>
+          <p id="hero-headline" class="hero-headline"></p>
+          <p id="hero-subheadline" class="hero-subheadline"></p>
+          <p id="hero-summary" class="hero-summary"></p>
+
+          <div id="hero-contacts" class="contact-strip"></div>
+
+          <div class="hero-cta no-print">
+            <button id="hero-workflow-cta" class="btn btn-primary" type="button">
+              Inspect All 7 Project Workflows
+            </button>
+            <a href="#projects" class="btn btn-ghost">Browse Projects</a>
+          </div>
+        </div>
+
+        <div class="hero-photo-col">
+          <figure class="photo-frame">
+            <img id="hero-photo" src="./assets/krish-photo.jpg" alt="Krish Kapoor speaking on stage" loading="eager" />
+            <figcaption id="hero-photo-caption" class="photo-caption"></figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div id="hero-stats" class="quick-stats"></div>
+    </section>
+
+    <!-- Experience Section -->
+    <section id="experience" class="section">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">Internships &amp; Research</span>
+          <h2 class="section-title">Experience</h2>
+        </div>
+        <p class="section-sub no-print">Click any card's workflow button to simulate its engineering pipeline step-by-step.</p>
+      </div>
+      <div id="experience-list" class="stack-list"></div>
+    </section>
+
+    <!-- Projects & Interactive Workflows Section -->
+    <section id="projects" class="section">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">Engineering Portfolio</span>
+          <h2 class="section-title">Projects &amp; Interactive Workflows</h2>
+        </div>
+        <div id="project-filters" class="filter-tabs no-print" role="tablist" aria-label="Filter projects by domain"></div>
+      </div>
+      <div id="projects-grid" class="projects-grid"></div>
+    </section>
+
+    <!-- Skills Matrix Section -->
+    <section id="skills" class="section">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">Technical Stack</span>
+          <h2 class="section-title">Skills Matrix</h2>
+        </div>
+        <p class="section-sub no-print">Click any skill tag to highlight and filter matching experiences and projects.</p>
+      </div>
+      <div id="skills-grid" class="skills-grid"></div>
+    </section>
+
+    <!-- Education & Leadership Split -->
+    <div class="split-sections">
+      <section id="education" class="section">
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">Academic Background</span>
+            <h2 class="section-title">Education</h2>
+          </div>
+        </div>
+        <div id="education-list" class="stack-list"></div>
+      </section>
+
+      <section id="leadership" class="section">
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">Campus &amp; Community</span>
+            <h2 class="section-title">Achievements &amp; Extracurriculars</h2>
+          </div>
+        </div>
+        <div id="leadership-card" class="card-surface leadership-card"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="footer-inner">
+      <span>Krish Kapoor (KriKaP) · Interactive Digital Resume</span>
+      <span>Press <kbd class="kbd">Ctrl+K</kbd> for Quick Menu · <kbd class="kbd">Ctrl+P</kbd> to save PDF</span>
+    </div>
+  </footer>
+
+  <!-- Interactive Workflow Studio Modal -->
+  <div id="workflow-modal" class="modal-backdrop no-print" hidden>
+    <div class="workflow-dialog" role="dialog" aria-modal="true" aria-labelledby="wf-modal-title">
+      <div class="wf-dialog-header">
+        <div>
+          <span id="wf-modal-kicker" class="wf-kicker">Interactive Workflow Studio</span>
+          <h2 id="wf-modal-title" class="wf-title">Project Workflow</h2>
+        </div>
+        <div class="wf-header-actions">
+          <a id="wf-repo-link" class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener noreferrer" hidden>Open Link ↗</a>
+          <button id="wf-close-btn" class="btn btn-icon" type="button" aria-label="Close workflow studio">&times;</button>
+        </div>
+      </div>
+
+      <!-- Switcher across all 7 builds -->
+      <div id="wf-project-switcher" class="wf-switcher" role="tablist" aria-label="Select project workflow"></div>
+
+      <div class="wf-body">
+        <div class="wf-overview-bar">
+          <div>
+            <div id="wf-pattern" class="wf-pattern-pill"></div>
+            <p id="wf-description" class="wf-description"></p>
+          </div>
+          <div class="wf-sim-controls">
+            <button id="wf-prev-btn" class="btn btn-ghost btn-sm" type="button">← Prev</button>
+            <button id="wf-play-btn" class="btn btn-primary btn-sm" type="button">▶ Auto-Play</button>
+            <button id="wf-next-btn" class="btn btn-ghost btn-sm" type="button">Next →</button>
+          </div>
+        </div>
+
+        <!-- Optional sub-workflow tabs (e.g., Perfectbase Crew) -->
+        <div id="wf-subtabs" class="wf-subtabs" hidden></div>
+
+        <!-- Visual Interactive Pipeline Graph -->
+        <div class="wf-pipeline-scroll">
+          <div id="wf-pipeline" class="wf-pipeline" role="list"></div>
+        </div>
+
+        <!-- Stage Inspector Panel -->
+        <div id="wf-inspector" class="wf-inspector"></div>
+
+        <!-- Astra Cloud Agent Benchmark Interactive Chart -->
+        <div id="wf-benchmark" class="wf-benchmark" hidden></div>
+
+        <!-- Tech Pillars -->
+        <div id="wf-pillars" class="wf-pillars" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command Palette Modal -->
+  <div id="cmd-backdrop" class="modal-backdrop no-print" hidden>
+    <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Quick command menu">
+      <div class="cmd-search-row">
+        <input id="cmd-input" class="cmd-input" type="text" placeholder="Search sections, workflows, skills, or actions…" autocomplete="off" />
+        <kbd class="kbd">Esc</kbd>
+      </div>
+      <ul id="cmd-list" class="cmd-list" role="listbox"></ul>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast no-print" role="status" aria-live="polite" hidden></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

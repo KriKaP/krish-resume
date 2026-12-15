@@ -1,0 +1,789 @@
+(() => {
+  'use strict';
+
+  const state = {
+    data: null,
+    allWorkflowItems: [],
+    activeSkillFilter: null,
+    activeCategory: 'All',
+    theme: localStorage.getItem('kk_resume_theme') || 'dark',
+    wfModal: {
+      open: false,
+      itemIndex: 0,
+      subTabIndex: 0,
+      stepIndex: 0,
+      benchmarkMetricId: 'makespan',
+      playing: false,
+      timerId: null
+    },
+    cmdSelected: 0,
+    cmdFiltered: []
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function showToast(msg) {
+    const toast = $('toast');
+    toast.textContent = msg;
+    toast.hidden = false;
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => {
+      toast.hidden = true;
+    }, 2400);
+  }
+
+  function applyTheme(theme) {
+    state.theme = theme;
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('kk_resume_theme', theme);
+    $('theme-icon').textContent = theme === 'dark' ? '☀' : '☾';
+  }
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  }
+
+  function copyText(value, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(value).then(() => showToast(`${label} copied: ${value}`));
+    } else {
+      showToast(`${label}: ${value}`);
+    }
+  }
+
+  function getStepsForItem(item, subTabIdx = 0) {
+    const wf = item.workflow;
+    if (!wf) return [];
+    if (Array.isArray(wf.tabs) && wf.tabs.length > 0) {
+      const safeIdx = Math.min(subTabIdx, wf.tabs.length - 1);
+      return wf.tabs[safeIdx].steps || [];
+    }
+    return wf.steps || [];
+  }
+
+  function buildMiniPipeline(item, wfIndex) {
+    const wf = item.workflow;
+    if (!wf) return null;
+    const steps = getStepsForItem(item, 0);
+    if (!steps.length) return null;
+
+    const wrap = el('div', 'mini-pipeline');
+    const head = el('div', 'mini-pipeline-head');
+    const label = el('span', 'mini-pipeline-label', `Workflow · ${wf.pattern}`);
+    const openBtn = el('button', 'btn btn-accent btn-sm no-print', 'Open Interactive Workflow');
+    openBtn.type = 'button';
+    openBtn.addEventListener('click', () => openWorkflowModal(wfIndex));
+    head.append(label, openBtn);
+
+    const row = el('div', 'mini-steps-row');
+    const detailBox = el('div', 'mini-step-detail');
+
+    function setMiniStep(idx) {
+      row.querySelectorAll('.mini-step-chip').forEach((btn, i) => {
+        btn.classList.toggle('active', i === idx);
+      });
+      const st = steps[idx];
+      detailBox.innerHTML = '';
+      const strong = el('strong', '', `${st.phase} — ${st.title} (${st.module}): `);
+      const span = el('span', '', st.detail);
+      detailBox.append(strong, span);
+    }
+
+    steps.forEach((st, idx) => {
+      const chip = el('button', 'mini-step-chip');
+      chip.type = 'button';
+      chip.append(
+        el('span', 'mini-step-num', `${st.step} · ${st.phase}`),
+        el('span', 'mini-step-title', st.title)
+      );
+      chip.addEventListener('click', () => setMiniStep(idx));
+      row.appendChild(chip);
+    });
+
+    setMiniStep(0);
+    wrap.append(head, row, detailBox);
+    return wrap;
+  }
+
+  function renderHero(data) {
+    const b = data.basics;
+    $('hero-name').textContent = b.name;
+    $('hero-status').textContent = b.status;
+    $('hero-location').textContent = b.location;
+    $('hero-headline').textContent = b.headline;
+    $('hero-subheadline').textContent = b.subheadline;
+    $('hero-summary').textContent = b.summary;
+    $('hero-photo').src = b.photo;
+    $('hero-photo-caption').textContent = b.photoCaption;
+
+    const contacts = $('hero-contacts');
+    contacts.innerHTML = '';
+
+    const emailBtn = el('button', 'contact-chip');
+    emailBtn.type = 'button';
+    emailBtn.title = 'Click to copy email';
+    emailBtn.append(el('span', 'contact-label', 'Email'), el('span', '', b.email));
+    emailBtn.addEventListener('click', () => copyText(b.email, 'Email'));
+    contacts.appendChild(emailBtn);
+
+    const phoneBtn = el('button', 'contact-chip');
+    phoneBtn.type = 'button';
+    phoneBtn.title = 'Click to copy phone number';
+    phoneBtn.append(el('span', 'contact-label', 'Phone'), el('span', '', b.phone));
+    phoneBtn.addEventListener('click', () => copyText(b.phone, 'Phone'));
+    contacts.appendChild(phoneBtn);
+
+    (b.links || []).forEach((lnk) => {
+      if (lnk.url) {
+        const a = el('a', 'contact-chip');
+        a.href = lnk.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.append(el('span', 'contact-label', lnk.label), el('span', '', `${lnk.value} ↗`));
+        contacts.appendChild(a);
+      } else {
+        const pending = el('button', 'contact-chip pending');
+        pending.type = 'button';
+        pending.title = lnk.pendingHint || 'Link pending';
+        pending.append(el('span', 'contact-label', lnk.label), el('span', '', lnk.value));
+        pending.addEventListener('click', () => {
+          showToast('Add your LinkedIn URL in data/resume.json to activate this button.');
+        });
+        contacts.appendChild(pending);
+      }
+    });
+
+    const stats = $('hero-stats');
+    stats.innerHTML = '';
+    (b.quickStats || []).forEach((s) => {
+      const box = el('div', 'stat-box');
+      box.append(el('div', 'stat-value', s.value), el('div', 'stat-label', s.label));
+      stats.appendChild(box);
+    });
+  }
+
+  function createTagsRow(tags) {
+    const row = el('div', 'tag-row');
+    (tags || []).forEach((t) => {
+      const btn = el('button', 'tag-btn', t);
+      btn.type = 'button';
+      btn.dataset.skill = t;
+      btn.addEventListener('click', () => toggleSkillFilter(t));
+      row.appendChild(btn);
+    });
+    return row;
+  }
+
+  function renderExperience(data) {
+    const container = $('experience-list');
+    container.innerHTML = '';
+
+    data.experience.forEach((exp, idx) => {
+      const wfIdx = state.allWorkflowItems.findIndex((item) => item.id === exp.id);
+      const card = el('article', 'entry-card filterable-card');
+      card.dataset.tags = JSON.stringify(exp.tags || []);
+
+      const top = el('div', 'entry-top');
+      const left = el('div');
+      const titleRow = el('div', 'entry-title-row');
+      titleRow.append(
+        el('h3', 'entry-title', `${exp.role} — ${exp.organization}`),
+        el('span', 'entry-badge', exp.mentor || exp.category)
+      );
+      left.append(titleRow, el('p', 'entry-org', exp.projectTitle));
+
+      const meta = el('div', 'entry-meta');
+      meta.append(el('div', '', exp.period), el('div', '', exp.location));
+      top.append(left, meta);
+
+      const bullets = el('ul', 'entry-bullets');
+      exp.highlights.forEach((h) => bullets.appendChild(el('li', '', h)));
+
+      card.append(top, bullets);
+
+      const mini = buildMiniPipeline(exp, wfIdx);
+      if (mini) card.appendChild(mini);
+
+      const footer = el('div', 'entry-footer');
+      footer.appendChild(createTagsRow(exp.tags));
+
+      const actions = el('div', 'entry-actions no-print');
+      if (exp.url) {
+        const link = el('a', 'btn btn-ghost btn-sm', 'GitHub Repo ↗');
+        link.href = exp.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        actions.appendChild(link);
+      }
+      const wfBtn = el('button', 'btn btn-primary btn-sm', 'Simulate Workflow');
+      wfBtn.type = 'button';
+      wfBtn.addEventListener('click', () => openWorkflowModal(wfIdx));
+      actions.appendChild(wfBtn);
+
+      footer.appendChild(actions);
+      card.appendChild(footer);
+      container.appendChild(card);
+    });
+  }
+
+  function renderProjectFilters(data) {
+    const categories = ['All', ...new Set(data.projects.map((p) => p.category))];
+    const tabs = $('project-filters');
+    tabs.innerHTML = '';
+
+    categories.forEach((cat) => {
+      const count = cat === 'All'
+        ? data.projects.length
+        : data.projects.filter((p) => p.category === cat).length;
+      const btn = el('button', 'filter-tab', `${cat} (${count})`);
+      btn.type = 'button';
+      btn.classList.toggle('active', state.activeCategory === cat);
+      btn.addEventListener('click', () => {
+        state.activeCategory = cat;
+        renderProjectFilters(data);
+        renderProjects(data);
+        applySkillHighlightState();
+      });
+      tabs.appendChild(btn);
+    });
+  }
+
+  function renderProjects(data) {
+    const grid = $('projects-grid');
+    grid.innerHTML = '';
+
+    const visible = state.activeCategory === 'All'
+      ? data.projects
+      : data.projects.filter((p) => p.category === state.activeCategory);
+
+    visible.forEach((proj) => {
+      const wfIdx = state.allWorkflowItems.findIndex((item) => item.id === proj.id);
+      const card = el('article', 'entry-card filterable-card');
+      card.dataset.tags = JSON.stringify(proj.tags || []);
+
+      const top = el('div', 'entry-top');
+      const left = el('div');
+      const titleRow = el('div', 'entry-title-row');
+      titleRow.append(el('h3', 'entry-title', proj.name), el('span', 'entry-badge', proj.badge));
+      left.appendChild(titleRow);
+
+      const topActions = el('div', 'entry-actions no-print');
+      if (proj.url) {
+        const isItch = proj.url.includes('itch.io');
+        const link = el('a', 'btn btn-ghost btn-sm', isItch ? 'Play on Itch.io ↗' : 'GitHub ↗');
+        link.href = proj.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        topActions.appendChild(link);
+      }
+      top.append(left, topActions);
+
+      const summary = el('p', 'entry-summary', proj.summary);
+      const bullets = el('ul', 'entry-bullets');
+      proj.highlights.forEach((h) => bullets.appendChild(el('li', '', h)));
+
+      card.append(top, summary, bullets);
+
+      const mini = buildMiniPipeline(proj, wfIdx);
+      if (mini) card.appendChild(mini);
+
+      const footer = el('div', 'entry-footer');
+      footer.appendChild(createTagsRow(proj.tags));
+
+      const wfBtn = el('button', 'btn btn-primary btn-sm no-print', 'Full Workflow Studio');
+      wfBtn.type = 'button';
+      wfBtn.addEventListener('click', () => openWorkflowModal(wfIdx));
+      footer.appendChild(wfBtn);
+
+      card.appendChild(footer);
+      grid.appendChild(card);
+    });
+  }
+
+  function countSkillUsage(skill) {
+    const lower = skill.toLowerCase();
+    const all = [...state.data.experience, ...state.data.projects];
+    return all.filter((entry) => (entry.tags || []).some((t) => t.toLowerCase() === lower)).length;
+  }
+
+  function renderSkills(data) {
+    const grid = $('skills-grid');
+    grid.innerHTML = '';
+
+    data.skills.forEach((group) => {
+      const card = el('div', 'card-surface skill-group');
+      card.appendChild(el('h3', 'skill-group-title', group.category));
+      const row = el('div', 'tag-row');
+
+      group.items.forEach((skill) => {
+        const count = countSkillUsage(skill);
+        const btn = el('button', 'skill-chip');
+        btn.type = 'button';
+        btn.dataset.skill = skill;
+        btn.append(el('span', '', skill));
+        if (count > 0) {
+          btn.append(el('span', 'skill-count', `(${count})`));
+        }
+        btn.addEventListener('click', () => toggleSkillFilter(skill));
+        row.appendChild(btn);
+      });
+
+      card.appendChild(row);
+      grid.appendChild(card);
+    });
+  }
+
+  function renderEducationAndLeadership(data) {
+    const eduList = $('education-list');
+    eduList.innerHTML = '';
+    data.education.forEach((ed) => {
+      const card = el('article', 'card-surface edu-card');
+      card.append(
+        el('h3', 'edu-degree', ed.degree),
+        el('p', 'edu-inst', ed.institution),
+        el('p', 'entry-org', ed.school)
+      );
+      const meta = el('div', 'edu-meta');
+      meta.append(el('span', '', ed.period), el('span', '', ed.metric));
+      card.appendChild(meta);
+      eduList.appendChild(card);
+    });
+
+    const leadCard = $('leadership-card');
+    leadCard.innerHTML = '';
+    const rolesWrap = el('div', 'leadership-roles');
+    data.leadership.roles.forEach((r) => {
+      const item = el('div', 'role-item');
+      item.append(el('span', 'role-name', r.title), el('span', 'role-period', r.period));
+      rolesWrap.appendChild(item);
+    });
+    const ul = el('ul', 'entry-bullets');
+    data.leadership.highlights.forEach((h) => ul.appendChild(el('li', '', h)));
+    leadCard.append(rolesWrap, ul);
+  }
+
+  function toggleSkillFilter(skill) {
+    if (state.activeSkillFilter && state.activeSkillFilter.toLowerCase() === skill.toLowerCase()) {
+      state.activeSkillFilter = null;
+    } else {
+      state.activeSkillFilter = skill;
+    }
+    applySkillHighlightState();
+  }
+
+  function applySkillHighlightState() {
+    const active = state.activeSkillFilter;
+    const pill = $('active-filter-pill');
+    if (active) {
+      pill.hidden = false;
+      $('active-filter-text').textContent = `Skill: ${active}`;
+    } else {
+      pill.hidden = true;
+    }
+
+    document.querySelectorAll('[data-skill]').forEach((btn) => {
+      const isMatch = active && btn.dataset.skill.toLowerCase() === active.toLowerCase();
+      btn.classList.toggle('active', Boolean(isMatch));
+    });
+
+    document.querySelectorAll('.filterable-card').forEach((card) => {
+      if (!active) {
+        card.classList.remove('dimmed', 'matched');
+        return;
+      }
+      const tags = JSON.parse(card.dataset.tags || '[]').map((t) => t.toLowerCase());
+      const hasMatch = tags.includes(active.toLowerCase());
+      card.classList.toggle('matched', hasMatch);
+      card.classList.toggle('dimmed', !hasMatch);
+    });
+  }
+
+  /* ==================== Interactive Workflow Studio Modal ==================== */
+  function stopAutoPlay() {
+    state.wfModal.playing = false;
+    if (state.wfModal.timerId) {
+      clearInterval(state.wfModal.timerId);
+      state.wfModal.timerId = null;
+    }
+    const playBtn = $('wf-play-btn');
+    if (playBtn) playBtn.textContent = '▶ Auto-Play';
+  }
+
+  function openWorkflowModal(itemIndex = 0) {
+    stopAutoPlay();
+    state.wfModal.open = true;
+    state.wfModal.itemIndex = Math.max(0, Math.min(itemIndex, state.allWorkflowItems.length - 1));
+    state.wfModal.subTabIndex = 0;
+    state.wfModal.stepIndex = 0;
+    $('workflow-modal').hidden = false;
+    document.body.style.overflow = 'hidden';
+    renderWorkflowModal();
+  }
+
+  function closeWorkflowModal() {
+    stopAutoPlay();
+    state.wfModal.open = false;
+    $('workflow-modal').hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  function toggleAutoPlay() {
+    if (state.wfModal.playing) {
+      stopAutoPlay();
+      return;
+    }
+    state.wfModal.playing = true;
+    $('wf-play-btn').textContent = '⏸ Pause';
+    state.wfModal.timerId = setInterval(() => {
+      const item = state.allWorkflowItems[state.wfModal.itemIndex];
+      const steps = getStepsForItem(item, state.wfModal.subTabIndex);
+      if (!steps.length) return;
+      state.wfModal.stepIndex = (state.wfModal.stepIndex + 1) % steps.length;
+      renderWorkflowStageOnly();
+    }, 1800);
+  }
+
+  function renderWorkflowModal() {
+    const item = state.allWorkflowItems[state.wfModal.itemIndex];
+    const wf = item.workflow;
+
+    $('wf-modal-kicker').textContent = item.organization
+      ? `${item.role} · ${item.organization}`
+      : `${item.category} · ${item.badge}`;
+    $('wf-modal-title').textContent = wf.title;
+
+    const repoLink = $('wf-repo-link');
+    if (item.url) {
+      repoLink.hidden = false;
+      repoLink.href = item.url;
+      repoLink.textContent = item.url.includes('itch.io') ? 'Itch.io ↗' : 'GitHub ↗';
+    } else {
+      repoLink.hidden = true;
+    }
+
+    // Top Switcher across all 7 builds
+    const switcher = $('wf-project-switcher');
+    switcher.innerHTML = '';
+    state.allWorkflowItems.forEach((wItem, idx) => {
+      const label = wItem.projectTitle
+        ? wItem.projectTitle.split('—')[0].split('via')[0].trim()
+        : wItem.name.split(':')[0].trim();
+      const btn = el('button', 'wf-switch-btn', label);
+      btn.type = 'button';
+      btn.classList.toggle('active', idx === state.wfModal.itemIndex);
+      btn.addEventListener('click', () => {
+        stopAutoPlay();
+        state.wfModal.itemIndex = idx;
+        state.wfModal.subTabIndex = 0;
+        state.wfModal.stepIndex = 0;
+        renderWorkflowModal();
+      });
+      switcher.appendChild(btn);
+    });
+
+    $('wf-pattern').textContent = wf.pattern;
+    $('wf-description').textContent = wf.description;
+
+    // Optional Sub-Tabs (e.g., Perfectbase Crew)
+    const subtabs = $('wf-subtabs');
+    if (Array.isArray(wf.tabs) && wf.tabs.length > 0) {
+      subtabs.hidden = false;
+      subtabs.innerHTML = '';
+      wf.tabs.forEach((tab, idx) => {
+        const b = el('button', 'filter-tab', tab.label);
+        b.type = 'button';
+        b.classList.toggle('active', idx === state.wfModal.subTabIndex);
+        b.addEventListener('click', () => {
+          stopAutoPlay();
+          state.wfModal.subTabIndex = idx;
+          state.wfModal.stepIndex = 0;
+          renderWorkflowModal();
+        });
+        subtabs.appendChild(b);
+      });
+    } else {
+      subtabs.hidden = true;
+      subtabs.innerHTML = '';
+    }
+
+    renderWorkflowStageOnly();
+    renderBenchmark(wf);
+    renderPillars(wf);
+  }
+
+  function renderWorkflowStageOnly() {
+    const item = state.allWorkflowItems[state.wfModal.itemIndex];
+    const steps = getStepsForItem(item, state.wfModal.subTabIndex);
+    const activeIdx = Math.min(state.wfModal.stepIndex, Math.max(0, steps.length - 1));
+
+    const pipeline = $('wf-pipeline');
+    pipeline.innerHTML = '';
+
+    steps.forEach((st, idx) => {
+      const wrap = el('div', 'wf-node-wrap');
+      const node = el('button', 'wf-node');
+      node.type = 'button';
+      node.classList.toggle('active', idx === activeIdx);
+      node.append(
+        el('div', 'wf-node-phase', `${st.step} · ${st.phase}`),
+        el('div', 'wf-node-title', st.title),
+        el('div', 'wf-node-module', st.module)
+      );
+      node.addEventListener('click', () => {
+        stopAutoPlay();
+        state.wfModal.stepIndex = idx;
+        renderWorkflowStageOnly();
+      });
+      wrap.appendChild(node);
+
+      if (idx < steps.length - 1) {
+        wrap.appendChild(el('span', 'wf-arrow', '→'));
+      }
+      pipeline.appendChild(wrap);
+    });
+
+    const cur = steps[activeIdx];
+    const inspector = $('wf-inspector');
+    inspector.innerHTML = '';
+    if (cur) {
+      const head = el('div', 'wf-inspector-head');
+      head.append(
+        el('h3', 'wf-inspector-title', `Stage ${cur.step}: ${cur.title}`),
+        el('span', 'entry-badge', cur.module)
+      );
+      const detail = el('p', 'wf-inspector-detail', cur.detail);
+
+      const io = el('div', 'wf-io-grid');
+      const inBox = el('div', 'wf-io-box');
+      inBox.append(el('span', 'wf-io-label', 'Stage Input'), el('span', 'wf-io-val', cur.input));
+      const outBox = el('div', 'wf-io-box');
+      outBox.append(el('span', 'wf-io-label', 'Stage Output'), el('span', 'wf-io-val', cur.output));
+      io.append(inBox, outBox);
+
+      inspector.append(head, detail, io);
+    }
+  }
+
+  function renderBenchmark(wf) {
+    const box = $('wf-benchmark');
+    if (!wf.benchmark) {
+      box.hidden = true;
+      box.innerHTML = '';
+      return;
+    }
+
+    box.hidden = false;
+    box.innerHTML = '';
+    const bm = wf.benchmark;
+    const activeMetric = bm.metrics.find((m) => m.id === state.wfModal.benchmarkMetricId) || bm.metrics[0];
+
+    const head = el('div', 'bm-head');
+    const titleWrap = el('div');
+    titleWrap.append(
+      el('div', 'mini-pipeline-label', `Interactive Benchmark · ${activeMetric.highlight}`),
+      el('div', 'section-sub', bm.note)
+    );
+
+    const tabs = el('div', 'bm-tabs');
+    bm.metrics.forEach((m) => {
+      const btn = el('button', 'filter-tab', m.label);
+      btn.type = 'button';
+      btn.classList.toggle('active', m.id === activeMetric.id);
+      btn.addEventListener('click', () => {
+        state.wfModal.benchmarkMetricId = m.id;
+        renderBenchmark(wf);
+      });
+      tabs.appendChild(btn);
+    });
+    head.append(titleWrap, tabs);
+
+    const bars = el('div', 'bm-bars');
+    const maxVal = Math.max(...activeMetric.values);
+    bm.strategies.forEach((strat, idx) => {
+      const val = activeMetric.values[idx];
+      const pct = Math.max(8, (val / maxVal) * 100);
+      const row = el('div', 'bm-row');
+      row.appendChild(el('span', '', strat));
+      const track = el('div', 'bm-track');
+      const fill = el('div', `bm-fill ${idx === 3 ? 'qlearn' : ''}`);
+      fill.style.width = `${pct.toFixed(1)}%`;
+      track.appendChild(fill);
+      row.append(track, el('strong', '', `${val} ${activeMetric.unit}`));
+      bars.appendChild(row);
+    });
+
+    box.append(head, bars);
+  }
+
+  function renderPillars(wf) {
+    const box = $('wf-pillars');
+    if (!wf.techPillars || !wf.techPillars.length) {
+      box.hidden = true;
+      box.innerHTML = '';
+      return;
+    }
+    box.hidden = false;
+    box.innerHTML = '';
+    wf.techPillars.forEach((p) => {
+      const card = el('div', 'pillar-box');
+      card.append(el('span', 'pillar-k', p.label), el('span', 'pillar-v', p.value));
+      box.appendChild(card);
+    });
+  }
+
+  /* ==================== Command Palette (Ctrl + K) ==================== */
+  function getCommands() {
+    const cmds = [
+      { label: 'Jump to Experience', cat: 'Section', run: () => location.hash = '#experience' },
+      { label: 'Jump to Projects & Workflows', cat: 'Section', run: () => location.hash = '#projects' },
+      { label: 'Jump to Skills Matrix', cat: 'Section', run: () => location.hash = '#skills' },
+      { label: 'Jump to Education', cat: 'Section', run: () => location.hash = '#education' },
+      { label: 'Jump to Leadership & Extracurriculars', cat: 'Section', run: () => location.hash = '#leadership' },
+      { label: 'Copy Email (kapoorkrish0711@gmail.com)', cat: 'Action', run: () => copyText(state.data.basics.email, 'Email') },
+      { label: 'Toggle Light / Dark Theme', cat: 'Action', run: () => applyTheme(state.theme === 'dark' ? 'light' : 'dark') },
+      { label: 'Print / Save Resume as PDF', cat: 'Action', run: () => window.print() }
+    ];
+
+    state.allWorkflowItems.forEach((item, idx) => {
+      const title = item.projectTitle || item.name;
+      cmds.push({
+        label: `Workflow: ${title}`,
+        cat: 'Workflow',
+        run: () => openWorkflowModal(idx)
+      });
+    });
+    return cmds;
+  }
+
+  function openCmdPalette() {
+    $('cmd-backdrop').hidden = false;
+    $('cmd-input').value = '';
+    state.cmdSelected = 0;
+    renderCmdList('');
+    $('cmd-input').focus();
+  }
+
+  function closeCmdPalette() {
+    $('cmd-backdrop').hidden = true;
+  }
+
+  function renderCmdList(query) {
+    const q = query.trim().toLowerCase();
+    const list = $('cmd-list');
+    list.innerHTML = '';
+    const cmds = getCommands().filter((c) => c.label.toLowerCase().includes(q) || c.cat.toLowerCase().includes(q));
+    state.cmdFiltered = cmds;
+    state.cmdSelected = Math.min(state.cmdSelected, Math.max(0, cmds.length - 1));
+
+    cmds.forEach((c, idx) => {
+      const li = el('li', 'cmd-item');
+      li.classList.toggle('selected', idx === state.cmdSelected);
+      li.append(el('span', '', c.label), el('span', 'cmd-cat', c.cat));
+      li.addEventListener('click', () => {
+        closeCmdPalette();
+        c.run();
+      });
+      list.appendChild(li);
+    });
+  }
+
+  async function init() {
+    applyTheme(state.theme);
+
+    try {
+      const res = await fetch('./data/resume.json');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      state.data = data;
+      state.allWorkflowItems = [...data.experience, ...data.projects];
+
+      renderHero(data);
+      renderExperience(data);
+      renderProjectFilters(data);
+      renderProjects(data);
+      renderSkills(data);
+      renderEducationAndLeadership(data);
+    } catch (err) {
+      showToast('Failed to load data/resume.json — serve over HTTP to preview.');
+      console.error(err);
+    }
+
+    $('theme-toggle-btn').addEventListener('click', () => {
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+    });
+    $('print-resume-btn').addEventListener('click', () => window.print());
+    $('clear-skill-filter').addEventListener('click', () => {
+      state.activeSkillFilter = null;
+      applySkillHighlightState();
+    });
+
+    $('open-workflows-btn').addEventListener('click', () => openWorkflowModal(0));
+    $('hero-workflow-cta').addEventListener('click', () => openWorkflowModal(0));
+    $('wf-close-btn').addEventListener('click', closeWorkflowModal);
+    $('workflow-modal').addEventListener('click', (e) => {
+      if (e.target === $('workflow-modal')) closeWorkflowModal();
+    });
+
+    $('wf-play-btn').addEventListener('click', toggleAutoPlay);
+    $('wf-prev-btn').addEventListener('click', () => {
+      stopAutoPlay();
+      const item = state.allWorkflowItems[state.wfModal.itemIndex];
+      const steps = getStepsForItem(item, state.wfModal.subTabIndex);
+      state.wfModal.stepIndex = (state.wfModal.stepIndex - 1 + steps.length) % steps.length;
+      renderWorkflowStageOnly();
+    });
+    $('wf-next-btn').addEventListener('click', () => {
+      stopAutoPlay();
+      const item = state.allWorkflowItems[state.wfModal.itemIndex];
+      const steps = getStepsForItem(item, state.wfModal.subTabIndex);
+      state.wfModal.stepIndex = (state.wfModal.stepIndex + 1) % steps.length;
+      renderWorkflowStageOnly();
+    });
+
+    $('cmd-open-btn').addEventListener('click', openCmdPalette);
+    $('cmd-backdrop').addEventListener('click', (e) => {
+      if (e.target === $('cmd-backdrop')) closeCmdPalette();
+    });
+    $('cmd-input').addEventListener('input', (e) => {
+      state.cmdSelected = 0;
+      renderCmdList(e.target.value);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if ($('cmd-backdrop').hidden) openCmdPalette();
+        else closeCmdPalette();
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        if (!$('cmd-backdrop').hidden) closeCmdPalette();
+        else if (state.wfModal.open) closeWorkflowModal();
+        return;
+      }
+
+      if (!$('cmd-backdrop').hidden) {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          state.cmdSelected = (state.cmdSelected + 1) % Math.max(1, state.cmdFiltered.length);
+          renderCmdList($('cmd-input').value);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          state.cmdSelected = (state.cmdSelected - 1 + state.cmdFiltered.length) % Math.max(1, state.cmdFiltered.length);
+          renderCmdList($('cmd-input').value);
+        } else if (e.key === 'Enter' && state.cmdFiltered[state.cmdSelected]) {
+          e.preventDefault();
+          const cmd = state.cmdFiltered[state.cmdSelected];
+          closeCmdPalette();
+          cmd.run();
+        }
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
