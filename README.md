@@ -2,7 +2,7 @@
 
 Interactive web resume and architecture workflow explorer for **Krish Kapoor** (`kapoorkrish0711@gmail.com`).
 
-## Featuresn##
+## Features
 
 - **Complete Digital Resume:** Education, Internships (IIT BHU & Perfect Base AU), Projects, Skills Matrix, Leadership & Extracurriculars, and stage portrait photo.
 - **Interactive Workflow Studio (All 7 Builds):** Step-by-step interactive pipeline inspector + Auto-Play simulation for:
