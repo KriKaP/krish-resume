@@ -512,14 +512,15 @@
     {
       "id": "ai-checkers-game",
       "name": "AI Checkers Game",
-      "badge": "Minimax Depth-4",
+      "badge": "Alpha-Beta Minimax",
       "category": "Game Dev & Search",
       "url": "https://github.com/KriKaP/AI-Checkers-Game",
       "linkLabel": "github.com/KriKaP/AI-Checkers-Game",
-      "summary": "Python & Pygame 8x8 desktop Checkers game featuring complete rule validation, multi-jump capture chains, king promotion, a 30s turn timer, and a depth-4 Minimax AI opponent.",
+      "summary": "Python & Pygame 8x8 desktop Checkers game featuring alpha-beta pruned depth-4 Minimax AI, multi-jump captures, stalemate detection, R-key restart, an 11-test unittest suite, and GitHub Actions CI.",
       "highlights": [
-        "Programmed a complete Checkers desktop game interface in Python handling underlying rules and state validations.",
-        "Architected a challenging computer opponent using the Minimax adversarial search algorithm, implementing depth-limited lookaheads and evaluation metrics."
+        "Built a complete Python/Pygame 8x8 Checkers game with multi-jump capture chains, king promotion, stalemate win detection, a 30s turn timer (turn-only reset), game-over banner, R-key restart, and package-relative asset loading.",
+        "Architected a depth-4 Minimax AI opponent optimized with alpha-beta pruning, fixing piece-color constant, king-counting, and multi-jump traversal bugs while guarding blocked/None AI moves and caching the HUD font.",
+        "Added an 11-test unittest suite (board state, kinging, double/triple jumps, stalemate, selection bounds, and Minimax) wired into a headless GitHub Actions CI matrix (Python 3.11 & 3.13, SDL_VIDEODRIVER=dummy) with pinned requirements.txt."
       ],
       "tags": ["Python", "Pygame", "Artificial Intelligence", "DSA"],
       "workflow": {
