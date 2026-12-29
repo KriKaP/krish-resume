@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate resume data JSON
+        run: python3 -m json.tool data/resume.json > /dev/null
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
