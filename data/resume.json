@@ -522,7 +522,7 @@
         "Architected a depth-4 Minimax AI opponent optimized with alpha-beta pruning, fixing piece-color constant, king-counting, and multi-jump traversal bugs while guarding blocked/None AI moves and caching the HUD font.",
         "Added an 11-test unittest suite (board state, kinging, double/triple jumps, stalemate, selection bounds, and Minimax) wired into a headless GitHub Actions CI matrix (Python 3.11 & 3.13, SDL_VIDEODRIVER=dummy) with pinned requirements.txt."
       ],
-      "tags": ["Python", "Pygame", "Artificial Intelligence", "DSA"],
+      "tags": ["Python", "Pygame", "Artificial Intelligence", "DSA", "Unit Testing", "GitHub Actions"],
       "workflow": {
         "title": "60 FPS Turn Loop, Alpha-Beta Minimax & CI Verification",
         "pattern": "60 FPS + 30s Clock → Multi-Jump & Stalemate → Alpha-Beta Depth-4 → Eval & Restart/CI",
@@ -661,7 +661,7 @@
     },
     {
       "category": "Frameworks, Engines & Tools",
-      "items": ["Flutter", "Firebase", "Cloud Firestore", "Playwright", "Gemini", "CloudSim 7.0", "Pygame", "Unity Hub", "Unreal Engine", "Blender", "UI/UX Design"]
+      "items": ["Flutter", "Firebase", "Cloud Firestore", "Playwright", "Gemini", "CloudSim 7.0", "Pygame", "GitHub Actions", "Unit Testing", "Unity Hub", "Unreal Engine", "Blender", "UI/UX Design"]
     }
   ],
   "leadership": {
