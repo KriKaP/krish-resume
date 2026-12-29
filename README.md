@@ -11,7 +11,7 @@ Interactive web resume and architecture workflow explorer for **Krish Kapoor** (
   3. Astra Cloud Agent (`CloudSim 7.0` 36-state Q-Learning + Interactive 4-Way Benchmark Chart)
   4. Agentic AI Browser Surfer (`Perceive → Reason → Validate → Act → Evaluate` with DOM `@eN` & safety guardrails)
   5. FixMyCity (6-Agent Civic Triage, Gemini `text-embedding-004` dedup ≥ 0.82 + GPS, QC self-review & adaptive SLA)
-  6. AI Checkers Game (60 FPS loop, 30s turn clock, multi-jump captures, Depth-4 Minimax tree)
+  6. AI Checkers Game (60 FPS loop, 30s turn clock, multi-jump & stalemate checks, Depth-4 Alpha-Beta Minimax, R-key restart, 11-test unittest suite & GitHub Actions CI)
   7. Pixel Adventure (Unity 2D custom character state machine & 3-level progression)
 - **Interactive Skill Filtering & Command Palette (`Ctrl+K`):** Click any skill chip to highlight matching projects and internships, switch Light/Dark themes, or print/save a clean PDF (`Ctrl+P`).
 
