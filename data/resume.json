@@ -516,69 +516,69 @@
       "category": "Game Dev & Search",
       "url": "https://github.com/KriKaP/AI-Checkers-Game",
       "linkLabel": "github.com/KriKaP/AI-Checkers-Game",
-      "summary": "Python & Pygame 8x8 desktop Checkers game featuring alpha-beta pruned depth-4 Minimax AI, multi-jump captures, stalemate detection, R-key restart, an 11-test unittest suite, and GitHub Actions CI.",
+      "summary": "Python & Pygame 8x8 Checkers game with depth-4 alpha-beta Minimax AI, DFS multi-jumps, mandatory captures, draw/stalemate detection, a 19-test unittest suite, and GitHub Actions CI.",
       "highlights": [
-        "Built a complete Python/Pygame 8x8 Checkers game with multi-jump capture chains, king promotion, stalemate win detection, a 30s turn timer (turn-only reset), game-over banner, R-key restart, and package-relative asset loading.",
-        "Architected a depth-4 Minimax AI opponent optimized with alpha-beta pruning, fixing piece-color constant, king-counting, and multi-jump traversal bugs while guarding blocked/None AI moves and caching the HUD font.",
-        "Added an 11-test unittest suite (board state, kinging, double/triple jumps, stalemate, selection bounds, and Minimax) wired into a headless GitHub Actions CI matrix (Python 3.11 & 3.13, SDL_VIDEODRIVER=dummy) with pinned requirements.txt."
+        "Built a Python/Pygame 8x8 Checkers game with English Draughts rules: DFS multi-jumps (direction-changing & loop captures for kings, crowning ends turn), mandatory captures with gold highlights, fixed dark-square parity, stalemate wins, 40-move & threefold draws, 30s turn clock (move-only reset), R/Esc controls, and flicker-free HUD rendering.",
+        "Engineered a depth-4 Minimax AI with alpha-beta pruning, capture-first move ordering, positional tie-breaking, and +/-(WIN_SCORE + depth) terminal scoring; resolved RED/WHITE color constant, king double-counting, and blocked-move bugs while discarding queued clicks during AI search.",
+        "Authored a 19-test unittest suite (square parity, king invariants, double/triple/loop jumps, crowning, mandatory captures, draws, stalemates, blunder avoidance, and alpha-beta exactness) running in headless GitHub Actions CI (Python 3.11 & 3.13, SDL_VIDEODRIVER=dummy)."
       ],
       "tags": ["Python", "Pygame", "Artificial Intelligence", "DSA", "Unit Testing", "GitHub Actions"],
       "workflow": {
-        "title": "60 FPS Turn Loop, Alpha-Beta Minimax & CI Verification",
-        "pattern": "60 FPS + 30s Clock → Multi-Jump & Stalemate → Alpha-Beta Depth-4 → Eval & Restart/CI",
-        "description": "Real-time Pygame loop alternating between human click selection and alpha-beta pruned depth-4 Minimax search, backed by stalemate detection, R-key restart, and automated tests.",
+        "title": "60 FPS Turn Loop, DFS Rules, Alpha-Beta Minimax & CI Verification",
+        "pattern": "60 FPS + 30s Clock → Mandatory Captures & DFS Jumps → Alpha-Beta Depth-4 → Eval, Draws & 19-Test CI",
+        "description": "Flicker-free Pygame loop alternating between bounds-checked human moves with mandatory captures and alpha-beta pruned depth-4 Minimax AI, backed by full draw/stalemate rules and 19 automated tests.",
         "steps": [
           {
             "step": "01",
-            "phase": "Loop & Timer",
-            "title": "60 FPS Engine, Cached HUD & Restart",
-            "module": "main.py (TURN_TIME_LIMIT = 30)",
-            "detail": "Ticks at 60 FPS with a cached timer font, resets the 30s clock only on turn change, renders a game-over banner, supports R-key restart anytime, and uses a __main__ entry guard.",
-            "input": "Frame tick + turn clock / R key",
+            "phase": "Loop & HUD",
+            "title": "60 FPS Engine, Single-Flip HUD & Controls",
+            "module": "main.py (TURN_TIME_LIMIT = 30, AI_DEPTH = 4)",
+            "detail": "Ticks at 60 FPS with cached fonts, a single display update per frame, compact non-overlapping timer badge (resets only on executed move or pass), game-over overlay, R restart/Esc quit, and __main__ guard; renders human moves before AI search and clears queued clicks.",
+            "input": "Frame tick + turn clock / R or Esc",
             "output": "Active turn or fresh match reset"
           },
           {
             "step": "02",
-            "phase": "Human Input",
-            "title": "Bounds-Checked Selection & Multi-Jumps",
-            "module": "Game.select() + Board._traverse_left/right()",
-            "detail": "Validates click bounds, clears stale move highlights, fixes king-counting and multi-jump traversal bounds, and resolves assets/crown.png relative to the package root.",
+            "phase": "Rules & Input",
+            "title": "Mandatory Captures, Parity & DFS Multi-Jumps",
+            "module": "Game.select() + Board._get_jump_moves()",
+            "detail": "Fixes dark-square rendering parity and high-contrast piece outlines, enforces mandatory captures with gold ring highlights, computes maximal DFS jump chains (king direction changes & origin-loop captures, crowning ends non-king turn), and makes Board.remove() idempotent.",
             "input": "Mouse click (x, y)",
-            "output": "Valid move map + board update"
+            "output": "Legal move map + updated board"
           },
           {
             "step": "03",
             "phase": "AI Search",
-            "title": "Depth-4 Minimax with Alpha-Beta Pruning",
-            "module": "minimax/algorithm.py (depth=4)",
-            "detail": "Clones board states via copy.deepcopy in get_all_moves(), imports canonical RED/WHITE from checkers.constants, prunes branches via alpha/beta cutoffs, and guards None moves when blocked.",
+            "title": "Depth-4 Alpha-Beta Minimax & Move Ordering",
+            "module": "minimax/algorithm.py (AI_DEPTH = 4)",
+            "detail": "Respects mandatory captures, sorts capture moves first for stronger alpha-beta cutoffs, clones board states via copy.deepcopy with temp_skip resolution, imports canonical RED/WHITE, and returns safe terminal scores +/-(10000 + depth) instead of None.",
             "input": "Current 8x8 Board + alpha/beta",
-            "output": "Pruned game tree + best move"
+            "output": "Pruned game tree + optimal move"
           },
           {
             "step": "04",
-            "phase": "Evaluation",
-            "title": "Heuristic Score & Stalemate Detection",
-            "module": "Board.evaluate() + Game.winner()",
-            "detail": "Scores leaves with (white_left - red_left) + 0.5 * (white_kings - red_kings) and uses Board.has_valid_moves() to declare a winner when the active player has no legal moves.",
+            "phase": "Eval & Endgames",
+            "title": "Heuristic, Stalemate & Draw Detection",
+            "module": "Board.evaluate() + Game.is_draw() + winner()",
+            "detail": "Scores leaves with (white_left - red_left) + 0.5 * (white_kings - red_kings) plus advancement and center-control tie-breakers; detects zero-piece wins, no-legal-move stalemates, 40-move (80-halfmove) draws, and threefold repetition.",
             "input": "Leaf or terminal board state",
-            "output": "Optimal AI move or game-over banner"
+            "output": "Optimal AI move or end-game overlay"
           },
           {
             "step": "05",
             "phase": "Testing & CI",
-            "title": "11-Test Suite & GitHub Actions Matrix",
+            "title": "19-Test Suite & GitHub Actions Matrix",
             "module": "tests/test_checkers.py + .github/workflows/ci.yml",
-            "detail": "Verifies initial counts, king promotion/capture, double & triple jumps, stalemate, selection bounds, color constants, and Minimax on Python 3.11 & 3.13 with SDL_VIDEODRIVER=dummy and py_compile.",
+            "detail": "Verifies board parity, king counting & idempotent removal, double/triple/loop jumps, crowning-ends-turn, mandatory captures, draws, stalemates, blunder avoidance, and alpha-beta exactness on Python 3.11 & 3.13 with SDL_VIDEODRIVER=dummy and py_compile.",
             "input": "Push / PR to main",
-            "output": "11/11 unit tests & syntax checks pass"
+            "output": "19/19 unit tests & syntax checks pass"
           }
         ],
         "techPillars": [
           { "label": "Lookahead", "value": "Depth-4 Alpha-Beta" },
-          { "label": "Heuristic", "value": "Pieces + 0.5 * Kings" },
-          { "label": "Rules", "value": "Multi-Jump + Stalemate" },
-          { "label": "Quality", "value": "11 Unittests + GH CI" }
+          { "label": "Heuristic", "value": "Material + Positional" },
+          { "label": "Rules", "value": "DFS Jumps + Draws" },
+          { "label": "Quality", "value": "19 Unittests + GH CI" }
         ]
       }
     },
