@@ -524,52 +524,61 @@
       ],
       "tags": ["Python", "Pygame", "Artificial Intelligence", "DSA"],
       "workflow": {
-        "title": "60 FPS Turn Loop & Depth-4 Adversarial Minimax Search",
-        "pattern": "60 FPS + 30s Timer → Legal/Multi-Jump Graph → Deepcopy Minimax Tree → Heuristic Eval",
-        "description": "Real-time Pygame loop alternating between human click-based piece selection and recursive depth-4 Minimax tree search.",
+        "title": "60 FPS Turn Loop, Alpha-Beta Minimax & CI Verification",
+        "pattern": "60 FPS + 30s Clock → Multi-Jump & Stalemate → Alpha-Beta Depth-4 → Eval & Restart/CI",
+        "description": "Real-time Pygame loop alternating between human click selection and alpha-beta pruned depth-4 Minimax search, backed by stalemate detection, R-key restart, and automated tests.",
         "steps": [
           {
             "step": "01",
             "phase": "Loop & Timer",
-            "title": "60 FPS Engine & 30s Turn Clock",
+            "title": "60 FPS Engine, Cached HUD & Restart",
             "module": "main.py (TURN_TIME_LIMIT = 30)",
-            "detail": "Ticks at 60 FPS, tracks per-turn countdown, and automatically switches turn if remaining time reaches 0.",
-            "input": "Frame tick + turn clock",
-            "output": "Active player turn (RED / WHITE)"
+            "detail": "Ticks at 60 FPS with a cached timer font, resets the 30s clock only on turn change, renders a game-over banner, supports R-key restart anytime, and uses a __main__ entry guard.",
+            "input": "Frame tick + turn clock / R key",
+            "output": "Active turn or fresh match reset"
           },
           {
             "step": "02",
             "phase": "Human Input",
-            "title": "Selection & Chained Multi-Jump Traversal",
+            "title": "Bounds-Checked Selection & Multi-Jumps",
             "module": "Game.select() + Board._traverse_left/right()",
-            "detail": "Translates mouse coordinates to (row, col), computes legal diagonal steps & multi-jump captures, renders blue move hints, and crowns kings at back rows.",
+            "detail": "Validates click bounds, clears stale move highlights, fixes king-counting and multi-jump traversal bounds, and resolves assets/crown.png relative to the package root.",
             "input": "Mouse click (x, y)",
             "output": "Valid move map + board update"
           },
           {
             "step": "03",
             "phase": "AI Search",
-            "title": "Recursive Depth-4 Minimax Expansion",
+            "title": "Depth-4 Minimax with Alpha-Beta Pruning",
             "module": "minimax/algorithm.py (depth=4)",
-            "detail": "Clones board states via copy.deepcopy in get_all_moves() and alternates Max (WHITE) and Min (RED) players down 4 plies.",
-            "input": "Current 8x8 Board state",
-            "output": "Evaluated game tree"
+            "detail": "Clones board states via copy.deepcopy in get_all_moves(), imports canonical RED/WHITE from checkers.constants, prunes branches via alpha/beta cutoffs, and guards None moves when blocked.",
+            "input": "Current 8x8 Board + alpha/beta",
+            "output": "Pruned game tree + best move"
           },
           {
             "step": "04",
             "phase": "Evaluation",
-            "title": "Leaf Heuristic & Optimal Move Commit",
-            "module": "Board.evaluate() + game.ai_move()",
-            "detail": "Scores leaves with (white_left - red_left) + 0.5 * (white_kings - red_kings) and commits the optimal successor board.",
-            "input": "Leaf board state (depth == 0 or winner)",
-            "output": "Best AI move executed"
+            "title": "Heuristic Score & Stalemate Detection",
+            "module": "Board.evaluate() + Game.winner()",
+            "detail": "Scores leaves with (white_left - red_left) + 0.5 * (white_kings - red_kings) and uses Board.has_valid_moves() to declare a winner when the active player has no legal moves.",
+            "input": "Leaf or terminal board state",
+            "output": "Optimal AI move or game-over banner"
+          },
+          {
+            "step": "05",
+            "phase": "Testing & CI",
+            "title": "11-Test Suite & GitHub Actions Matrix",
+            "module": "tests/test_checkers.py + .github/workflows/ci.yml",
+            "detail": "Verifies initial counts, king promotion/capture, double & triple jumps, stalemate, selection bounds, color constants, and Minimax on Python 3.11 & 3.13 with SDL_VIDEODRIVER=dummy and py_compile.",
+            "input": "Push / PR to main",
+            "output": "11/11 unit tests & syntax checks pass"
           }
         ],
         "techPillars": [
-          { "label": "Lookahead", "value": "Depth-4 Minimax" },
+          { "label": "Lookahead", "value": "Depth-4 Alpha-Beta" },
           { "label": "Heuristic", "value": "Pieces + 0.5 * Kings" },
-          { "label": "Rules", "value": "Multi-Jump + Kinging" },
-          { "label": "Timer", "value": "30s Turn Countdown" }
+          { "label": "Rules", "value": "Multi-Jump + Stalemate" },
+          { "label": "Quality", "value": "11 Unittests + GH CI" }
         ]
       }
     },
