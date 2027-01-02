@@ -238,21 +238,18 @@
 
       card.append(top, bullets);
 
-      const mini = buildMiniPipeline(exp, wfIdx);
-      if (mini) card.appendChild(mini);
-
       const footer = el('div', 'entry-footer');
       footer.appendChild(createTagsRow(exp.tags));
 
       const actions = el('div', 'entry-actions no-print');
       if (exp.url) {
-        const link = el('a', 'btn btn-ghost btn-sm', 'GitHub Repo ↗');
+        const link = el('a', 'btn btn-ghost btn-sm', 'GitHub ↗');
         link.href = exp.url;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         actions.appendChild(link);
       }
-      const wfBtn = el('button', 'btn btn-primary btn-sm', 'Simulate Workflow');
+      const wfBtn = el('button', 'btn btn-accent btn-sm', 'View Workflow');
       wfBtn.type = 'button';
       wfBtn.addEventListener('click', () => openWorkflowModal(wfIdx));
       actions.appendChild(wfBtn);
@@ -322,13 +319,10 @@
 
       card.append(top, summary, bullets);
 
-      const mini = buildMiniPipeline(proj, wfIdx);
-      if (mini) card.appendChild(mini);
-
       const footer = el('div', 'entry-footer');
       footer.appendChild(createTagsRow(proj.tags));
 
-      const wfBtn = el('button', 'btn btn-primary btn-sm no-print', 'Full Workflow Studio');
+      const wfBtn = el('button', 'btn btn-accent btn-sm no-print', 'View Workflow');
       wfBtn.type = 'button';
       wfBtn.addEventListener('click', () => openWorkflowModal(wfIdx));
       footer.appendChild(wfBtn);
@@ -972,13 +966,7 @@
     outBox.append(el('span', 'wf-io-label', 'Output'), el('span', 'wf-io-val', cur.output));
     io.append(inBox, outBox);
 
-    if (/guard|firewall|mask|valid|rule|audit|prune|self-review|stalemate|verify/i.test(`${cur.title} ${cur.detail}`)) {
-      const guard = el('div', 'wf-insp-guard');
-      guard.append(el('strong', '', 'Safety / Integrity Check: '), el('span', '', cur.phase + ' enforces explicit verification before advancing downstream.'));
-      io.appendChild(guard);
-    }
-
-    topBlock.appendChild(io);
+    topBlock.append(io);
     inspector.appendChild(topBlock);
   }
 
@@ -992,10 +980,7 @@
       pane.innerHTML = '';
       const header = el('div', 'wf-lab-header');
       const hLeft = el('div');
-      hLeft.append(
-        el('span', 'wf-lab-kicker', 'Interactive Lab · Cosine Verification Threshold Sweep ([0.3 – 0.7])'),
-        el('p', 'wf-lab-sub', 'Test how comprehensive_verification() classifies any pair of 256-D L2-normalized CLIP embeddings across the exact threshold sweep.')
-      );
+      hLeft.append(el('span', 'wf-lab-kicker', 'Threshold Sweep Simulator'));
       header.appendChild(hLeft);
 
       const grid = el('div', 'wf-lab-grid');
@@ -1104,10 +1089,7 @@
       pane.innerHTML = '';
       const header = el('div', 'wf-lab-header');
       const hLeft = el('div');
-      hLeft.append(
-        el('span', 'wf-lab-kicker', 'Interactive Lab · ActionValidator Firewall'),
-        el('p', 'wf-lab-sub', 'Click a proposed agent tool call to test how src/safety/validator.py blocks sensitive fields and approves safe actions.')
-      );
+      hLeft.append(el('span', 'wf-lab-kicker', 'ActionValidator Simulator'));
       header.appendChild(hLeft);
 
       const grid = el('div', 'wf-lab-grid');
@@ -1155,10 +1137,7 @@
       pane.innerHTML = '';
       const header = el('div', 'wf-lab-header');
       const hLeft = el('div');
-      hLeft.append(
-        el('span', 'wf-lab-kicker', 'Interactive Lab · Vector Deduplication Gate (Cosine ≥ 0.82)'),
-        el('p', 'wf-lab-sub', 'Adjust semantic embedding similarity and GPS proximity to see how Agent 2 merges duplicate civic complaints.')
-      );
+      hLeft.append(el('span', 'wf-lab-kicker', 'Vector Deduplication Simulator'));
       header.appendChild(hLeft);
 
       const grid = el('div', 'wf-lab-grid');
@@ -1240,10 +1219,7 @@
       pane.innerHTML = '';
       const header = el('div', 'wf-lab-header');
       const hLeft = el('div');
-      hLeft.append(
-        el('span', 'wf-lab-kicker', 'Interactive Lab · AttendanceModel.earnings() Calculator'),
-        el('p', 'wf-lab-sub', 'Test the exact wage formula powering Perfectbase Crew PDF invoices & payroll summaries.')
-      );
+      hLeft.append(el('span', 'wf-lab-kicker', 'Wage Calculator'));
       header.appendChild(hLeft);
 
       const grid = el('div', 'wf-lab-grid');
@@ -1510,7 +1486,7 @@
     applyTheme(state.theme);
 
     try {
-      const res = await fetch('./data/resume.json?v=3', { cache: 'no-store' });
+      const res = await fetch('./data/resume.json?v=5', { cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       state.data = data;
@@ -1538,8 +1514,6 @@
       state.activeSkillFilter = null;
       applySkillHighlightState();
     });
-
-    $('open-workflows-btn').addEventListener('click', () => openWorkflowModal(state.wfModal.itemIndex, true));
 
     $('wf-play-btn').addEventListener('click', toggleAutoPlay);
     $('wf-prev-btn').addEventListener('click', () => {

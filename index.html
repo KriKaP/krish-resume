@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
 <body>
   <div class="ambient-bg no-print" aria-hidden="true">
@@ -47,9 +47,6 @@
           <span id="active-filter-text"></span>
           <button id="clear-skill-filter" type="button" aria-label="Clear active skill filter">&times;</button>
         </span>
-        <button id="open-workflows-btn" class="btn btn-accent btn-sm" type="button" title="Launch Workflow Studio">
-          Workflow Studio
-        </button>
         <button id="cmd-open-btn" class="btn btn-ghost btn-sm" type="button" title="Quick Menu">
           <span>Menu</span>
         </button>
@@ -109,13 +106,10 @@
     <section id="workflows" class="section wf-studio-section no-print" aria-labelledby="wf-studio-heading">
       <div class="section-head">
         <div>
-          <span class="section-eyebrow">Interactive Architecture Studio</span>
+          <span class="section-eyebrow">Architecture</span>
           <h2 id="wf-studio-heading" class="section-title">
-            Real engineering <span class="wf-title-accent">workflows</span>, not just static bullets.
+            Engineering <span class="wf-title-accent">Workflows</span>
           </h2>
-          <p class="section-sub">
-            Step through all 7 AI, deep learning, mobile, and search pipelines with live animated signal flow. Click any node to inspect inputs, transformations, outputs, and test interactive system labs.
-          </p>
         </div>
       </div>
 
@@ -161,7 +155,6 @@
             </div>
             <div class="wf-graph-foot">
               <span id="wf-pattern" class="wf-pattern-inline"></span>
-              <span class="wf-graph-hint">Tip: Click any node to inspect its input, module, and output.</span>
             </div>
           </div>
 
@@ -186,7 +179,6 @@
           <span class="section-eyebrow">Internships &amp; Research</span>
           <h2 class="section-title">Experience</h2>
         </div>
-        <p class="section-sub no-print">Click any card's workflow button to simulate its engineering pipeline step-by-step.</p>
       </div>
       <div id="experience-list" class="stack-list"></div>
     </section>
@@ -209,7 +201,6 @@
           <span class="section-eyebrow">Technical Stack</span>
           <h2 class="section-title">Skills</h2>
         </div>
-        <p class="section-sub no-print">Click any skill tag to highlight and filter matching experiences and projects.</p>
       </div>
       <div id="skills-grid" class="skills-grid"></div>
     </section>
@@ -241,7 +232,7 @@
   <footer class="site-footer no-print">
     <div class="footer-inner">
       <span>Krish Kapoor</span>
-      <span>Press <kbd class="kbd">Ctrl+P</kbd> to save PDF</span>
+      <a href="#top" class="footer-top-link">Back to top ↑</a>
     </div>
   </footer>
 
@@ -295,6 +286,6 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast no-print" role="status" aria-live="polite" hidden></div>
 
-  <script src="./app.js?v=4" defer></script>
+  <script src="./app.js?v=5" defer></script>
 </body>
 </html>
