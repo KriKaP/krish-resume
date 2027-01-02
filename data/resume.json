@@ -78,52 +78,70 @@
       ],
       "tags": ["PyTorch", "YOLOv8", "CLIP", "Triplet Loss", "Metric Learning", "Few-Shot Learning", "Computer Vision", "CNN"],
       "workflow": {
-        "title": "Multi-Stage Few-Shot Biometric Verification Pipeline",
-        "pattern": "Detect → Attend & Embed → Metric Margin → Pruned Few-Shot Match",
-        "description": "End-to-end computer vision pipeline built in PyTorch to detect livestock subjects, extract attention-weighted CLIP descriptors, shape discriminative embeddings with Triplet Loss, and verify identities under few-shot constraints.",
+        "title": "CLIP ViT-B/32 + Hard Triplet Metric Learning Pipeline",
+        "pattern": "Augment (20/cls) → TripletDataset → Frozen ViT-B/32 + 256D MLP → Hard Triplet Loss → Pair Threshold Sweep → Overlap Check",
+        "description": "End-to-end Kaggle/PyTorch goat verification pipeline combining class-balanced image augmentation, frozen OpenAI CLIP ViT-B/32 embeddings with a trainable 256-D MLP projection head, hard triplet margin loss, all-pairs cosine threshold tuning, and a train/test leakage audit.",
         "steps": [
           {
             "step": "01",
-            "phase": "Detection",
-            "title": "Subject & ROI Localization",
-            "module": "YOLOv8 Detector",
-            "detail": "Detects and crops the goat head/muzzle biometric region of interest from raw field frames to remove background clutter before embedding.",
-            "input": "Raw camera frame",
-            "output": "Cropped normalized ROI tensor"
+            "phase": "Augmentation",
+            "title": "Class Balancing to 20 Images",
+            "module": "torchvision.transforms → /working/train",
+            "detail": "Reads each class from Goat Labelled Dataset/train, copies originals, and generates RandomHorizontalFlip(0.5), RandomRotation(20), ColorJitter, RandomAffine, and Resize(224) images until every class reaches target_num = 20.",
+            "input": "Raw train class folders",
+            "output": "Balanced 224×224 train set (20/cls)"
           },
           {
             "step": "02",
-            "phase": "Representation",
-            "title": "CLIP + Attention Feature Extraction",
-            "module": "PyTorch Attention Backbone",
-            "detail": "Passes cropped ROIs through CLIP visual feature extractors augmented with attention-based layers to emphasize fine biometric textures.",
-            "input": "Normalized ROI crop",
-            "output": "L2-normalized feature vector"
+            "phase": "Triplet Prep",
+            "title": "Anchor / Pos / Neg Sampling",
+            "module": "TripletDataset + CLIP Normalize",
+            "detail": "Samples (anchor, same-class positive, different-class negative) triplets normalized with CLIP mean (0.481, 0.458, 0.408) & std (0.269, 0.261, 0.276). Batched via DataLoader (train bs=8, test bs=16).",
+            "input": "Balanced train & raw test folders",
+            "output": "(A, P, N) tensors + labels"
           },
           {
             "step": "03",
-            "phase": "Metric Learning",
-            "title": "Triplet Loss Embedding Alignment",
-            "module": "Anchor / Positive / Negative Triplets",
-            "detail": "Optimizes L = max(d(a, p) - d(a, n) + margin, 0), pulling embeddings of the same goat together while pushing distinct individuals apart.",
-            "input": "(Anchor, Positive, Negative) batch",
-            "output": "Discriminative biometric embedding space"
+            "phase": "Architecture",
+            "title": "Frozen ViT-B/32 + 256-D MLP",
+            "module": "MetricLearningCLIPNet",
+            "detail": "Extracts frozen OpenAI CLIP ViT-B/32 visual features under torch.no_grad(), then passes float32 vectors through a Xavier-init projection head (output_dim → 512 → 256 → 256, BatchNorm1d, ReLU, Dropout 0.1/0.05) and L2-normalizes.",
+            "input": "224×224 normalized image batch",
+            "output": "L2-normalized 256-D embedding"
           },
           {
             "step": "04",
-            "phase": "Verification & Compression",
-            "title": "Few-Shot Matching & Model Pruning",
-            "module": "Cosine Gallery Matcher + Pruned Weights",
-            "detail": "Matches unseen test samples against a small few-shot gallery using embedding distance while applying model pruning for faster, lightweight inference.",
-            "input": "Query embedding + few-shot gallery",
-            "output": "Identity decision + confidence score"
+            "phase": "Training",
+            "title": "Hard Triplet Loss & Cosine LR",
+            "module": "HardTripletLoss + AdamW",
+            "detail": "Trains for 30 epochs optimizing Euclidean HardTripletLoss(margin=0.5) over active triplets (loss > 0) using AdamW(lr=1e-4, wd=1e-3), CosineAnnealingLR(eta_min=1e-6), grad clip=1.0; checkpoints best F1 to best_goat_verification_model.pth.",
+            "input": "256-D (A, P, N) embeddings",
+            "output": "Best F1 checkpoint (.pth)"
+          },
+          {
+            "step": "05",
+            "phase": "Evaluation",
+            "title": "All-Pairs Cosine Threshold Sweep",
+            "module": "comprehensive_verification()",
+            "detail": "Forms every unique test pair (i < j), computes pairwise cosine similarity, sweeps thresholds [0.3, 0.4, 0.5, 0.6, 0.7] to maximize F1, and reports Accuracy, Precision, Recall, Confusion Matrix (TN/FP/FN/TP), and per-class intra-similarity.",
+            "input": "Test embeddings + threshold sweep",
+            "output": "Optimal threshold + F1 / CM report"
+          },
+          {
+            "step": "06",
+            "phase": "Data Audit",
+            "title": "Train / Test Overlap Check",
+            "module": "set(train_files).intersection(test_files)",
+            "detail": "Scans every class folder across /kaggle/working/train and the held-out test directory, reporting image counts and any overlapping filenames to guard against train/test data leakage.",
+            "input": "Train & test class directories",
+            "output": "Per-class overlap report"
           }
         ],
         "techPillars": [
-          { "label": "Detector", "value": "YOLOv8" },
-          { "label": "Backbone", "value": "CLIP + Attention" },
-          { "label": "Objective", "value": "Triplet Loss" },
-          { "label": "Optimization", "value": "Model Pruning" }
+          { "label": "Backbone", "value": "Frozen CLIP ViT-B/32" },
+          { "label": "Projection", "value": "512 → 256 → 256 L2 MLP" },
+          { "label": "Loss / Opt", "value": "HardTriplet (m=0.5) · AdamW" },
+          { "label": "Validation", "value": "All-Pairs Sweep [0.3–0.7]" }
         ]
       }
     },

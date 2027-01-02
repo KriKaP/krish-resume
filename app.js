@@ -17,6 +17,9 @@
       timerId: null
     },
     lab: {
+      goatSim: 0.64,
+      goatThreshold: 0.5,
+      goatSameClass: true,
       browserSampleId: 'safe-click',
       dedupSim: 0.87,
       dedupGpsMatch: true,
@@ -982,6 +985,118 @@
   function renderInteractiveLab(item) {
     const pane = $('wf-interactive-lab');
     if (!pane) return;
+
+    // 0. IIT (BHU) Goat Verification — Cosine Threshold & Pair Classification Lab
+    if (item.id === 'iit-bhu-goat-verification') {
+      pane.hidden = false;
+      pane.innerHTML = '';
+      const header = el('div', 'wf-lab-header');
+      const hLeft = el('div');
+      hLeft.append(
+        el('span', 'wf-lab-kicker', 'Interactive Lab · Cosine Verification Threshold Sweep ([0.3 – 0.7])'),
+        el('p', 'wf-lab-sub', 'Test how comprehensive_verification() classifies any pair of 256-D L2-normalized CLIP embeddings across the exact threshold sweep.')
+      );
+      header.appendChild(hLeft);
+
+      const grid = el('div', 'wf-lab-grid');
+      const controls = el('div', 'wf-dedup-controls');
+
+      // Threshold selector chips [0.3, 0.4, 0.5, 0.6, 0.7]
+      const threshLabel = el('div', 'wf-slider-row');
+      threshLabel.append(el('span', '', 'Similarity Threshold'), el('strong', '', state.lab.goatThreshold.toFixed(1)));
+      const threshRow = el('div', 'filter-tabs');
+      [0.3, 0.4, 0.5, 0.6, 0.7].forEach((t) => {
+        const b = el('button', 'filter-tab', t.toFixed(1));
+        b.type = 'button';
+        b.classList.toggle('active', state.lab.goatThreshold === t);
+        b.addEventListener('click', () => {
+          stopAutoPlay();
+          state.lab.goatThreshold = t;
+          state.wfModal.stepIndex = 4;
+          renderWorkflowStageOnly();
+          renderInteractiveLab(item);
+        });
+        threshRow.appendChild(b);
+      });
+
+      const simWrap = el('div');
+      const sRow = el('div', 'wf-slider-row');
+      const sVal = el('strong', '', state.lab.goatSim.toFixed(2));
+      sRow.append(el('span', '', 'Pair Cosine Similarity'), sVal);
+      const slider = el('input', 'wf-range');
+      slider.type = 'range';
+      slider.min = '0.00';
+      slider.max = '1.00';
+      slider.step = '0.01';
+      slider.value = String(state.lab.goatSim);
+      simWrap.append(sRow, slider);
+
+      const checkLabel = el('label', 'wf-check-row');
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.checked = state.lab.goatSameClass;
+      checkLabel.append(check, el('span', '', 'Ground Truth: Same Goat Identity'));
+
+      controls.append(threshLabel, threshRow, simWrap, checkLabel);
+
+      const out = el('div', 'wf-lab-output');
+      function updateGoatOut() {
+        const predSame = state.lab.goatSim > state.lab.goatThreshold;
+        const actualSame = state.lab.goatSameClass;
+        const isCorrect = predSame === actualSame;
+        const bucket = predSame && actualSame
+          ? 'True Positive (TP)'
+          : !predSame && !actualSame
+          ? 'True Negative (TN)'
+          : predSame && !actualSame
+          ? 'False Positive (FP)'
+          : 'False Negative (FN)';
+
+        sVal.textContent = state.lab.goatSim.toFixed(2);
+        out.innerHTML = '';
+        const top = el('div');
+        top.append(
+          el(
+            'span',
+            `wf-lab-verdict ${isCorrect ? 'allow' : 'block'}`,
+            `${predSame ? 'Predicted: Same Goat' : 'Predicted: Different Goat'} · ${bucket}`
+          ),
+          el(
+            'p',
+            'wf-insp-detail',
+            isCorrect
+              ? `Cosine similarity (${state.lab.goatSim.toFixed(2)}) vs threshold (${state.lab.goatThreshold.toFixed(1)}) matches ground truth.`
+              : `Misclassification (${bucket}): raising threshold reduces FP; lowering threshold reduces FN.`
+          )
+        );
+        const formula = el('div', 'wf-insp-box');
+        formula.append(
+          el('span', 'wf-io-label', 'Verification Rule'),
+          el('span', 'wf-io-val', `pred = 1 if cos_sim (${state.lab.goatSim.toFixed(2)}) > thresh (${state.lab.goatThreshold.toFixed(1)}) else 0  →  ${predSame ? 1 : 0}`)
+        );
+        out.append(top, formula);
+      }
+
+      slider.addEventListener('input', () => {
+        stopAutoPlay();
+        state.lab.goatSim = parseFloat(slider.value);
+        state.wfModal.stepIndex = 4;
+        renderWorkflowStageOnly();
+        updateGoatOut();
+      });
+      check.addEventListener('change', () => {
+        stopAutoPlay();
+        state.lab.goatSameClass = check.checked;
+        state.wfModal.stepIndex = 4;
+        renderWorkflowStageOnly();
+        updateGoatOut();
+      });
+
+      updateGoatOut();
+      grid.append(controls, out);
+      pane.append(header, grid);
+      return;
+    }
 
     // 1. Agentic AI Browser Surfer — ActionValidator Safety Firewall Lab
     if (item.id === 'agentic-browser-surfer') {
