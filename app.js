@@ -1540,7 +1540,6 @@
     });
 
     $('open-workflows-btn').addEventListener('click', () => openWorkflowModal(state.wfModal.itemIndex, true));
-    $('hero-workflow-cta').addEventListener('click', () => openWorkflowModal(0, true));
 
     $('wf-play-btn').addEventListener('click', toggleAutoPlay);
     $('wf-prev-btn').addEventListener('click', () => {
