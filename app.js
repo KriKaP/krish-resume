@@ -13,8 +13,19 @@
       subTabIndex: 0,
       stepIndex: 0,
       benchmarkMetricId: 'makespan',
-      playing: false,
+      playing: true,
       timerId: null
+    },
+    lab: {
+      browserSampleId: 'safe-click',
+      dedupSim: 0.87,
+      dedupGpsMatch: true,
+      wageType: 'full',
+      dailyRate: 280,
+      otHours: 2,
+      otRate: 45,
+      allowance: 25,
+      deductions: 0
     },
     cmdSelected: 0,
     cmdFiltered: []
@@ -422,7 +433,56 @@
     });
   }
 
-  /* ==================== Interactive Workflow Studio Modal ==================== */
+  /* ==================== Inline Interactive Workflows Studio (SVG Graph + Labs) ==================== */
+  const SHORT_TAB_NAMES = {
+    'iit-bhu-goat-verification': 'IIT (BHU) Vision',
+    'perfectbase-crew': 'Perfectbase Crew',
+    'astra-cloud-agent': 'Astra Cloud Agent',
+    'agentic-browser-surfer': 'Browser Surfer',
+    'fixmycity': 'FixMyCity (6-Agent)',
+    'ai-checkers-game': 'AI Checkers',
+    'pixel-adventure': 'Pixel Adventure'
+  };
+
+  const BROWSER_SAMPLES = [
+    {
+      id: 'safe-click',
+      label: 'Standard click',
+      cmd: 'click(ref="@e3", label="Search Documentation")',
+      verdict: 'allow',
+      verdictText: 'Approved → Routed to Stealth Chromium',
+      reason: 'Standard navigation/click on an allowed https origin with zero sensitive input fields.',
+      stageIndex: 3
+    },
+    {
+      id: 'password-block',
+      label: 'Password entry',
+      cmd: 'type_text(ref="@e7", field="password", text="•••")',
+      verdict: 'block',
+      verdictText: 'Blocked by ActionValidator Firewall',
+      reason: 'Automated typing into sensitive credential fields ("password") is explicitly blocked by src/safety/validator.py.',
+      stageIndex: 2
+    },
+    {
+      id: 'card-block',
+      label: 'Payment field',
+      cmd: 'type_text(ref="@e9", field="credit_card", text="4242…")',
+      verdict: 'block',
+      verdictText: 'Blocked by ActionValidator Firewall',
+      reason: 'Sensitive financial fields (credit_card, cvv, bank_account, ssn, pin) cannot be auto-filled by the agent.',
+      stageIndex: 2
+    },
+    {
+      id: 'safe-nav',
+      label: 'HTTPS navigation',
+      cmd: 'navigate(url="https://en.wikipedia.org/wiki/AI")',
+      verdict: 'allow',
+      verdictText: 'Approved → Routed to Stealth Chromium',
+      reason: 'Passes http/https scheme validation and allowed-domain rules prior to Playwright execution.',
+      stageIndex: 3
+    }
+  ];
+
   function stopAutoPlay() {
     state.wfModal.playing = false;
     if (state.wfModal.timerId) {
@@ -430,45 +490,54 @@
       state.wfModal.timerId = null;
     }
     const playBtn = $('wf-play-btn');
-    if (playBtn) playBtn.textContent = '▶ Auto-Play';
+    if (playBtn) playBtn.textContent = '▶ Simulate';
   }
 
-  function openWorkflowModal(itemIndex = 0) {
-    stopAutoPlay();
-    state.wfModal.open = true;
-    state.wfModal.itemIndex = Math.max(0, Math.min(itemIndex, state.allWorkflowItems.length - 1));
-    state.wfModal.subTabIndex = 0;
-    state.wfModal.stepIndex = 0;
-    $('workflow-modal').hidden = false;
-    document.body.style.overflow = 'hidden';
-    renderWorkflowModal();
-  }
-
-  function closeWorkflowModal() {
-    stopAutoPlay();
-    state.wfModal.open = false;
-    $('workflow-modal').hidden = true;
-    document.body.style.overflow = '';
-  }
-
-  function toggleAutoPlay() {
-    if (state.wfModal.playing) {
-      stopAutoPlay();
-      return;
-    }
+  function startAutoPlay() {
+    if (state.wfModal.timerId) clearInterval(state.wfModal.timerId);
     state.wfModal.playing = true;
-    $('wf-play-btn').textContent = '⏸ Pause';
+    const playBtn = $('wf-play-btn');
+    if (playBtn) playBtn.textContent = '⏸ Pause';
     state.wfModal.timerId = setInterval(() => {
       const item = state.allWorkflowItems[state.wfModal.itemIndex];
+      if (!item) return;
       const steps = getStepsForItem(item, state.wfModal.subTabIndex);
       if (!steps.length) return;
       state.wfModal.stepIndex = (state.wfModal.stepIndex + 1) % steps.length;
       renderWorkflowStageOnly();
-    }, 1800);
+    }, 2400);
+  }
+
+  function openWorkflowModal(itemIndex = 0, shouldScroll = true) {
+    state.wfModal.open = true;
+    state.wfModal.itemIndex = Math.max(0, Math.min(itemIndex, state.allWorkflowItems.length - 1));
+    state.wfModal.subTabIndex = 0;
+    state.wfModal.stepIndex = 0;
+    renderWorkflowModal();
+    startAutoPlay();
+
+    if (shouldScroll) {
+      const section = $('workflows');
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const card = section.querySelector('.wf-studio-card');
+        if (card) {
+          card.classList.remove('pulse-focus');
+          void card.offsetWidth;
+          card.classList.add('pulse-focus');
+        }
+      }
+    }
+  }
+
+  function toggleAutoPlay() {
+    if (state.wfModal.playing) stopAutoPlay();
+    else startAutoPlay();
   }
 
   function renderWorkflowModal() {
     const item = state.allWorkflowItems[state.wfModal.itemIndex];
+    if (!item) return;
     const wf = item.workflow;
 
     $('wf-modal-kicker').textContent = item.organization
@@ -485,30 +554,36 @@
       repoLink.hidden = true;
     }
 
-    // Top Switcher across all 7 builds
-    const switcher = $('wf-project-switcher');
-    switcher.innerHTML = '';
-    state.allWorkflowItems.forEach((wItem, idx) => {
-      const label = wItem.projectTitle
-        ? wItem.projectTitle.split('—')[0].split('via')[0].trim()
-        : wItem.name.split(':')[0].trim();
-      const btn = el('button', 'wf-switch-btn', label);
-      btn.type = 'button';
-      btn.classList.toggle('active', idx === state.wfModal.itemIndex);
-      btn.addEventListener('click', () => {
-        stopAutoPlay();
-        state.wfModal.itemIndex = idx;
-        state.wfModal.subTabIndex = 0;
-        state.wfModal.stepIndex = 0;
-        renderWorkflowModal();
+    // Inline Switcher across all 7 builds
+    const switcher = $('wf-inline-switcher');
+    if (switcher) {
+      switcher.innerHTML = '';
+      state.allWorkflowItems.forEach((wItem, idx) => {
+        const label = SHORT_TAB_NAMES[wItem.id] || (
+          wItem.projectTitle
+            ? wItem.projectTitle.split('—')[0].split('via')[0].trim()
+            : wItem.name.split(':')[0].trim()
+        );
+        const btn = el('button', 'wf-studio-tab', label);
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', String(idx === state.wfModal.itemIndex));
+        btn.classList.toggle('active', idx === state.wfModal.itemIndex);
+        btn.addEventListener('click', () => {
+          state.wfModal.itemIndex = idx;
+          state.wfModal.subTabIndex = 0;
+          state.wfModal.stepIndex = 0;
+          renderWorkflowModal();
+          startAutoPlay();
+        });
+        switcher.appendChild(btn);
       });
-      switcher.appendChild(btn);
-    });
+    }
 
     $('wf-pattern').textContent = wf.pattern;
     $('wf-description').textContent = wf.description;
 
-    // Optional Sub-Tabs (e.g., Perfectbase Crew)
+    // Optional Sub-Tabs (Perfectbase Crew)
     const subtabs = $('wf-subtabs');
     if (Array.isArray(wf.tabs) && wf.tabs.length > 0) {
       subtabs.hidden = false;
@@ -518,10 +593,10 @@
         b.type = 'button';
         b.classList.toggle('active', idx === state.wfModal.subTabIndex);
         b.addEventListener('click', () => {
-          stopAutoPlay();
           state.wfModal.subTabIndex = idx;
           state.wfModal.stepIndex = 0;
           renderWorkflowModal();
+          startAutoPlay();
         });
         subtabs.appendChild(b);
       });
@@ -531,63 +606,599 @@
     }
 
     renderWorkflowStageOnly();
+    renderInteractiveLab(item);
     renderBenchmark(wf);
     renderPillars(wf);
   }
 
+  function svgEl(tag, attrs = {}) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    Object.entries(attrs).forEach(([k, v]) => {
+      if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+    });
+    return node;
+  }
+
+  function wrapSvgText(text, maxChars = 22) {
+    const words = String(text || '').split(/\s+/);
+    const lines = [];
+    let current = '';
+    for (const w of words) {
+      const candidate = current ? `${current} ${w}` : w;
+      if (candidate.length > maxChars && current) {
+        lines.push(current);
+        current = w;
+        if (lines.length === 1 && current.length > maxChars) {
+          lines.push(current.slice(0, maxChars - 1) + '…');
+          return lines;
+        }
+      } else {
+        current = candidate;
+      }
+    }
+    if (current) lines.push(current);
+    if (lines.length > 2) {
+      return [lines[0], lines.slice(1).join(' ').slice(0, maxChars - 1) + '…'];
+    }
+    return lines;
+  }
+
+  function computeGraphLayout(count) {
+    if (count <= 3) {
+      return {
+        viewW: 960,
+        viewH: 184,
+        nodeW: 224,
+        nodeH: 88,
+        positions: [
+          { x: 148, y: 92, dir: 'r' },
+          { x: 480, y: 92, dir: 'r' },
+          { x: 812, y: 92, dir: 'r' }
+        ].slice(0, count)
+      };
+    }
+    if (count === 4) {
+      return {
+        viewW: 1080,
+        viewH: 184,
+        nodeW: 222,
+        nodeH: 88,
+        positions: [
+          { x: 132, y: 92, dir: 'r' },
+          { x: 400, y: 92, dir: 'r' },
+          { x: 668, y: 92, dir: 'r' },
+          { x: 936, y: 92, dir: 'r' }
+        ]
+      };
+    }
+    if (count === 5) {
+      // Crisp 2-row architectural S-curve (Row 1: 0 -> 1 -> 2, Row 2: 3 -> 4)
+      return {
+        viewW: 1040,
+        viewH: 318,
+        nodeW: 248,
+        nodeH: 88,
+        positions: [
+          { x: 158, y: 80, dir: 'r' },
+          { x: 520, y: 80, dir: 'r' },
+          { x: 882, y: 80, dir: 'd' },
+          { x: 339, y: 238, dir: 'r' },
+          { x: 701, y: 238, dir: 'r' }
+        ]
+      };
+    }
+    // 6 nodes: balanced 3x2 flow (Row 1: 0 -> 1 -> 2, Row 2: 3 -> 4 -> 5)
+    return {
+      viewW: 1040,
+      viewH: 318,
+      nodeW: 248,
+      nodeH: 88,
+      positions: [
+        { x: 158, y: 80, dir: 'r' },
+        { x: 520, y: 80, dir: 'r' },
+        { x: 882, y: 80, dir: 'd' },
+        { x: 158, y: 238, dir: 'r' },
+        { x: 520, y: 238, dir: 'r' },
+        { x: 882, y: 238, dir: 'r' }
+      ]
+    };
+  }
+
+  function buildEdgePath(fromPos, toPos, nodeW, nodeH, fromIdx, count) {
+    const hw = nodeW / 2;
+    const hh = nodeH / 2;
+    // Wrap from end of Row 1 to start of Row 2 with an elegant serpentine connector
+    if (count >= 5 && fromIdx === 2) {
+      const startX = fromPos.x;
+      const startY = fromPos.y + hh;
+      const endX = toPos.x;
+      const endY = toPos.y - hh;
+      const midY = (startY + endY) / 2;
+      return `M ${startX} ${startY} C ${startX} ${midY}, ${endX} ${midY}, ${endX} ${endY}`;
+    }
+    const sx = fromPos.x + hw;
+    const sy = fromPos.y;
+    const ex = toPos.x - hw;
+    const ey = toPos.y;
+    const dx = ex - sx;
+    return `M ${sx} ${sy} C ${sx + dx * 0.48} ${sy}, ${ex - dx * 0.48} ${ey}, ${ex} ${ey}`;
+  }
+
   function renderWorkflowStageOnly() {
     const item = state.allWorkflowItems[state.wfModal.itemIndex];
+    if (!item) return;
     const steps = getStepsForItem(item, state.wfModal.subTabIndex);
-    const activeIdx = Math.min(state.wfModal.stepIndex, Math.max(0, steps.length - 1));
+    if (!steps.length) return;
+    const activeIdx = Math.min(state.wfModal.stepIndex, steps.length - 1);
 
-    const pipeline = $('wf-pipeline');
-    pipeline.innerHTML = '';
+    // Update live progress caption & dots
+    $('wf-step-num').textContent = String(activeIdx + 1);
+    const cur = steps[activeIdx];
+    $('wf-step-caption').textContent = `Stage ${cur.step} (${cur.phase}) — ${cur.title}: ${cur.input} → ${cur.output}`;
 
-    steps.forEach((st, idx) => {
-      const wrap = el('div', 'wf-node-wrap');
-      const node = el('button', 'wf-node');
-      node.type = 'button';
-      node.classList.toggle('active', idx === activeIdx);
-      node.append(
-        el('div', 'wf-node-phase', `${st.step} · ${st.phase}`),
-        el('div', 'wf-node-title', st.title),
-        el('div', 'wf-node-module', st.module)
-      );
-      node.addEventListener('click', () => {
+    const dotsWrap = $('wf-progress-dots');
+    dotsWrap.innerHTML = '';
+    steps.forEach((_, idx) => {
+      const dot = el('button', 'wf-progress-dot');
+      dot.type = 'button';
+      dot.setAttribute('aria-label', `Jump to stage ${idx + 1}`);
+      if (idx === activeIdx) dot.classList.add('active');
+      else if (idx < activeIdx) dot.classList.add('done');
+      dot.addEventListener('click', () => {
         stopAutoPlay();
         state.wfModal.stepIndex = idx;
         renderWorkflowStageOnly();
       });
-      wrap.appendChild(node);
-
-      if (idx < steps.length - 1) {
-        const arrow = el('span', 'wf-arrow', '→');
-        if (idx === activeIdx) arrow.classList.add('active-edge');
-        wrap.appendChild(arrow);
-      }
-      pipeline.appendChild(wrap);
+      dotsWrap.appendChild(dot);
     });
 
-    const cur = steps[activeIdx];
+    // Build interactive SVG node-and-edge graph
+    const svg = $('wf-svg-graph');
+    const layout = computeGraphLayout(steps.length);
+    svg.setAttribute('viewBox', `0 0 ${layout.viewW} ${layout.viewH}`);
+    svg.innerHTML = '';
+
+    const defs = svgEl('defs');
+    const mkActive = svgEl('marker', {
+      id: 'kk-arrow-active',
+      viewBox: '0 0 10 10',
+      refX: '8.5',
+      refY: '5',
+      markerWidth: '5.5',
+      markerHeight: '5.5',
+      orient: 'auto-start-reverse'
+    });
+    mkActive.appendChild(svgEl('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill: 'var(--accent)' }));
+    const mkMuted = svgEl('marker', {
+      id: 'kk-arrow-muted',
+      viewBox: '0 0 10 10',
+      refX: '8.5',
+      refY: '5',
+      markerWidth: '5.5',
+      markerHeight: '5.5',
+      orient: 'auto-start-reverse'
+    });
+    mkMuted.appendChild(svgEl('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill: 'var(--text-muted)', opacity: '0.55' }));
+    defs.append(mkActive, mkMuted);
+    svg.appendChild(defs);
+
+    // Draw edges first
+    for (let i = 0; i < steps.length - 1; i++) {
+      const fromPos = layout.positions[i];
+      const toPos = layout.positions[i + 1];
+      const d = buildEdgePath(fromPos, toPos, layout.nodeW, layout.nodeH, i, steps.length);
+      const isDone = i < activeIdx;
+      const isActiveEdge = i === activeIdx - 1 || i === activeIdx;
+
+      svg.appendChild(
+        svgEl('path', {
+          d,
+          fill: 'none',
+          stroke: isDone || isActiveEdge ? 'var(--accent)' : 'var(--border)',
+          'stroke-width': isActiveEdge ? '2.4' : isDone ? '1.9' : '1.5',
+          'stroke-dasharray': isActiveEdge ? '6 4' : undefined,
+          'marker-end': isDone || isActiveEdge ? 'url(#kk-arrow-active)' : 'url(#kk-arrow-muted)'
+        })
+      );
+
+      // Animated signal pulse packet gliding along active incoming/outgoing edge
+      if (isActiveEdge) {
+        const pulse = svgEl('circle', { r: '4.5', fill: 'var(--accent)' });
+        pulse.appendChild(
+          svgEl('animateMotion', {
+            dur: '1.35s',
+            repeatCount: 'indefinite',
+            path: d
+          })
+        );
+        svg.appendChild(pulse);
+      }
+    }
+
+    // Draw interactive nodes
+    steps.forEach((st, idx) => {
+      const pos = layout.positions[idx];
+      const isActive = idx === activeIdx;
+      const isDone = idx < activeIdx;
+      const hw = layout.nodeW / 2;
+      const hh = layout.nodeH / 2;
+
+      const g = svgEl('g', {
+        class: 'wf-svg-node',
+        transform: `translate(${pos.x - hw}, ${pos.y - hh})`,
+        role: 'button',
+        tabindex: '0',
+        'aria-label': `Stage ${st.step}: ${st.title}`
+      });
+
+      g.addEventListener('click', () => {
+        stopAutoPlay();
+        state.wfModal.stepIndex = idx;
+        renderWorkflowStageOnly();
+      });
+      g.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          stopAutoPlay();
+          state.wfModal.stepIndex = idx;
+          renderWorkflowStageOnly();
+        }
+      });
+
+      // Active halo pulse
+      if (isActive) {
+        const halo = svgEl('rect', {
+          x: '-5',
+          y: '-5',
+          width: layout.nodeW + 10,
+          height: layout.nodeH + 10,
+          rx: '18',
+          fill: 'none',
+          stroke: 'var(--accent)',
+          'stroke-width': '2',
+          'stroke-opacity': '0.5'
+        });
+        halo.appendChild(
+          svgEl('animate', {
+            attributeName: 'stroke-opacity',
+            values: '0.68;0.16;0.68',
+            dur: '1.7s',
+            repeatCount: 'indefinite'
+          })
+        );
+        g.appendChild(halo);
+      }
+
+      const activeFill = state.theme === 'light' ? '#0369a1' : '#38bdf8';
+      const activeText = state.theme === 'light' ? '#ffffff' : '#020617';
+      const activeSub = state.theme === 'light' ? '#f0f9ff' : '#0f172a';
+
+      g.appendChild(
+        svgEl('rect', {
+          class: 'node-box',
+          x: '0',
+          y: '0',
+          width: layout.nodeW,
+          height: layout.nodeH,
+          rx: '14',
+          fill: isActive ? activeFill : 'var(--bg-card)',
+          stroke: isActive || isDone ? 'var(--accent)' : 'var(--border)',
+          'stroke-width': isActive ? '2.2' : isDone ? '1.6' : '1.2'
+        })
+      );
+
+      // Phase badge text (concise clean label, never hard-clipped)
+      const shortPhaseMap = {
+        'VERIFICATION & COMPRESSION': 'VERIFY & PRUNE',
+        'AGENT 6 · LEARN & ESCALATE': 'AGENT 6 · ADAPTIVE SLA',
+        'AGENT 5 · SELF-CORRECT': 'AGENT 5 · SELF-CHECK',
+        'POLICY & GUARDRAILS': 'POLICY & GATES'
+      };
+      const rawPhase = String(st.phase).toUpperCase();
+      const dispPhase = shortPhaseMap[rawPhase] || (rawPhase.length > 21 ? `${rawPhase.slice(0, 20)}…` : rawPhase);
+      const phaseTxt = svgEl('text', {
+        x: '14',
+        y: '22',
+        'font-size': '9.2',
+        'font-family': 'JetBrains Mono, monospace',
+        'font-weight': '700',
+        'letter-spacing': '0.04em',
+        fill: isActive ? activeSub : 'var(--accent)'
+      });
+      phaseTxt.textContent = `${st.step} · ${dispPhase}`;
+      g.appendChild(phaseTxt);
+
+      // Done indicator dot
+      if (isDone) {
+        g.appendChild(svgEl('circle', { cx: layout.nodeW - 18, cy: 19, r: '4.5', fill: 'var(--success)' }));
+      }
+
+      // Wrapped title lines (no crowding!)
+      const titleLines = wrapSvgText(st.title, 23);
+      titleLines.forEach((line, li) => {
+        const t = svgEl('text', {
+          x: '14',
+          y: titleLines.length === 1 ? '48' : li === 0 ? '42' : '58',
+          'font-size': '12.5',
+          'font-family': 'Space Grotesk, Inter, sans-serif',
+          'font-weight': '700',
+          fill: isActive ? activeText : 'var(--text)'
+        });
+        t.textContent = line;
+        g.appendChild(t);
+      });
+
+      // Module footer text
+      const modStr = String(st.module || '');
+      const maxMod = layout.nodeW >= 240 ? 31 : 27;
+      const modTxt = svgEl('text', {
+        x: '14',
+        y: '75',
+        'font-size': '9.3',
+        'font-family': 'JetBrains Mono, monospace',
+        'font-weight': isActive ? '600' : '400',
+        fill: isActive ? activeSub : 'var(--text-muted)'
+      });
+      modTxt.textContent = modStr.length > maxMod ? `${modStr.slice(0, maxMod - 1)}…` : modStr;
+      g.appendChild(modTxt);
+
+      svg.appendChild(g);
+    });
+
+    // Update right-side Inspector Panel
     const inspector = $('wf-inspector');
     inspector.innerHTML = '';
-    if (cur) {
-      const head = el('div', 'wf-inspector-head');
-      head.append(
-        el('h3', 'wf-inspector-title', `Stage ${cur.step}: ${cur.title}`),
-        el('span', 'entry-badge', cur.module)
-      );
-      const detail = el('p', 'wf-inspector-detail', cur.detail);
+    const topBlock = el('div');
+    const meta = el('div', 'wf-insp-meta');
+    meta.append(
+      el('span', 'wf-insp-phase', cur.phase),
+      el('span', 'wf-insp-stage', `Stage ${cur.step} of ${String(steps.length).padStart(2, '0')}`)
+    );
 
-      const io = el('div', 'wf-io-grid');
-      const inBox = el('div', 'wf-io-box');
-      inBox.append(el('span', 'wf-io-label', 'Stage Input'), el('span', 'wf-io-val', cur.input));
-      const outBox = el('div', 'wf-io-box');
-      outBox.append(el('span', 'wf-io-label', 'Stage Output'), el('span', 'wf-io-val', cur.output));
-      io.append(inBox, outBox);
+    topBlock.append(
+      meta,
+      el('h4', 'wf-insp-title', cur.title),
+      el('p', 'wf-insp-module', cur.module),
+      el('p', 'wf-insp-detail', cur.detail)
+    );
 
-      inspector.append(head, detail, io);
+    const io = el('div', 'wf-insp-io');
+    const inBox = el('div', 'wf-insp-box');
+    inBox.append(el('span', 'wf-io-label', 'Input'), el('span', 'wf-io-val', cur.input));
+    const outBox = el('div', 'wf-insp-box');
+    outBox.append(el('span', 'wf-io-label', 'Output'), el('span', 'wf-io-val', cur.output));
+    io.append(inBox, outBox);
+
+    if (/guard|firewall|mask|valid|rule|audit|prune|self-review|stalemate|verify/i.test(`${cur.title} ${cur.detail}`)) {
+      const guard = el('div', 'wf-insp-guard');
+      guard.append(el('strong', '', 'Safety / Integrity Check: '), el('span', '', cur.phase + ' enforces explicit verification before advancing downstream.'));
+      io.appendChild(guard);
     }
+
+    topBlock.appendChild(io);
+    inspector.appendChild(topBlock);
+  }
+
+  function renderInteractiveLab(item) {
+    const pane = $('wf-interactive-lab');
+    if (!pane) return;
+
+    // 1. Agentic AI Browser Surfer — ActionValidator Safety Firewall Lab
+    if (item.id === 'agentic-browser-surfer') {
+      pane.hidden = false;
+      pane.innerHTML = '';
+      const header = el('div', 'wf-lab-header');
+      const hLeft = el('div');
+      hLeft.append(
+        el('span', 'wf-lab-kicker', 'Interactive Lab · ActionValidator Firewall'),
+        el('p', 'wf-lab-sub', 'Click a proposed agent tool call to test how src/safety/validator.py blocks sensitive fields and approves safe actions.')
+      );
+      header.appendChild(hLeft);
+
+      const grid = el('div', 'wf-lab-grid');
+      const list = el('div', 'wf-sample-list');
+      const activeSample = BROWSER_SAMPLES.find((s) => s.id === state.lab.browserSampleId) || BROWSER_SAMPLES[0];
+
+      BROWSER_SAMPLES.forEach((s) => {
+        const btn = el('button', 'wf-sample-btn');
+        btn.type = 'button';
+        btn.classList.toggle('active', s.id === activeSample.id);
+        const top = el('div', 'wf-sample-top');
+        top.append(
+          el('span', '', s.label),
+          el('span', `wf-sample-tag ${s.verdict}`, s.verdict === 'allow' ? 'Allow → Act' : 'Block')
+        );
+        btn.append(top, el('div', 'wf-sample-cmd', s.cmd));
+        btn.addEventListener('click', () => {
+          stopAutoPlay();
+          state.lab.browserSampleId = s.id;
+          state.wfModal.stepIndex = s.stageIndex;
+          renderWorkflowStageOnly();
+          renderInteractiveLab(item);
+        });
+        list.appendChild(btn);
+      });
+
+      const out = el('div', 'wf-lab-output');
+      const topOut = el('div');
+      topOut.append(
+        el('span', `wf-lab-verdict ${activeSample.verdict}`, activeSample.verdictText),
+        el('p', 'wf-insp-detail', activeSample.reason)
+      );
+      const box = el('div', 'wf-insp-box');
+      box.append(el('span', 'wf-io-label', 'Evaluated Tool Call'), el('span', 'wf-io-val', activeSample.cmd));
+      out.append(topOut, box);
+
+      grid.append(list, out);
+      pane.append(header, grid);
+      return;
+    }
+
+    // 2. FixMyCity — Vector Deduplication + GPS Gate Simulator
+    if (item.id === 'fixmycity') {
+      pane.hidden = false;
+      pane.innerHTML = '';
+      const header = el('div', 'wf-lab-header');
+      const hLeft = el('div');
+      hLeft.append(
+        el('span', 'wf-lab-kicker', 'Interactive Lab · Vector Deduplication Gate (Cosine ≥ 0.82)'),
+        el('p', 'wf-lab-sub', 'Adjust semantic embedding similarity and GPS proximity to see how Agent 2 merges duplicate civic complaints.')
+      );
+      header.appendChild(hLeft);
+
+      const grid = el('div', 'wf-lab-grid');
+      const controls = el('div', 'wf-dedup-controls');
+
+      const sliderWrap = el('div');
+      const sRow = el('div', 'wf-slider-row');
+      const sVal = el('strong', '', state.lab.dedupSim.toFixed(2));
+      sRow.append(el('span', '', 'Cosine Similarity (text-embedding-004)'), sVal);
+      const slider = el('input', 'wf-range');
+      slider.type = 'range';
+      slider.min = '0.50';
+      slider.max = '0.98';
+      slider.step = '0.01';
+      slider.value = String(state.lab.dedupSim);
+      sliderWrap.append(sRow, slider);
+
+      const checkLabel = el('label', 'wf-check-row');
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.checked = state.lab.dedupGpsMatch;
+      checkLabel.append(check, el('span', '', 'GPS Proximity Match (same civic zone)'));
+      controls.append(sliderWrap, checkLabel);
+
+      const out = el('div', 'wf-lab-output');
+      function updateDedupOutput() {
+        const merged = state.lab.dedupSim >= 0.82 && state.lab.dedupGpsMatch;
+        sVal.textContent = state.lab.dedupSim.toFixed(2);
+        out.innerHTML = '';
+        const top = el('div');
+        top.append(
+          el(
+            'span',
+            `wf-lab-verdict ${merged ? 'allow' : 'block'}`,
+            merged ? 'Auto-Merge & Elevate Urgency' : 'Create New Municipal Ticket'
+          ),
+          el(
+            'p',
+            'wf-insp-detail',
+            merged
+              ? `Similarity ${state.lab.dedupSim.toFixed(2)} ≥ 0.82 AND GPS matches existing cluster. Ticket is auto-merged and priority is boosted without manual triage.`
+              : state.lab.dedupSim < 0.82
+              ? `Similarity ${state.lab.dedupSim.toFixed(2)} is below the 0.82 threshold — routed as a distinct civic incident.`
+              : 'Semantic similarity is high, but GPS coordinates fall outside the same ward — kept separate to prevent false merging.'
+          )
+        );
+        const formula = el('div', 'wf-insp-box');
+        formula.append(
+          el('span', 'wf-io-label', 'Gate Rule'),
+          el('span', 'wf-io-val', `merge = (cos >= 0.82) && gps_match  →  ${merged}`)
+        );
+        out.append(top, formula);
+      }
+
+      slider.addEventListener('input', () => {
+        stopAutoPlay();
+        state.lab.dedupSim = parseFloat(slider.value);
+        state.wfModal.stepIndex = 1;
+        renderWorkflowStageOnly();
+        updateDedupOutput();
+      });
+      check.addEventListener('change', () => {
+        stopAutoPlay();
+        state.lab.dedupGpsMatch = check.checked;
+        state.wfModal.stepIndex = 1;
+        renderWorkflowStageOnly();
+        updateDedupOutput();
+      });
+
+      updateDedupOutput();
+      grid.append(controls, out);
+      pane.append(header, grid);
+      return;
+    }
+
+    // 3. Perfectbase Crew — Wage & Payroll Live Calculator
+    if (item.id === 'perfectbase-crew' && state.wfModal.subTabIndex === 2) {
+      pane.hidden = false;
+      pane.innerHTML = '';
+      const header = el('div', 'wf-lab-header');
+      const hLeft = el('div');
+      hLeft.append(
+        el('span', 'wf-lab-kicker', 'Interactive Lab · AttendanceModel.earnings() Calculator'),
+        el('p', 'wf-lab-sub', 'Test the exact wage formula powering Perfectbase Crew PDF invoices & payroll summaries.')
+      );
+      header.appendChild(hLeft);
+
+      const grid = el('div', 'wf-lab-grid');
+      const controls = el('div', 'wf-dedup-controls');
+      const typeRow = el('div', 'filter-tabs');
+      [
+        { k: 'full', l: 'Full Day' },
+        { k: 'half', l: 'Half Day' },
+        { k: 'absent', l: 'Absent' }
+      ].forEach((opt) => {
+        const b = el('button', 'filter-tab', opt.l);
+        b.type = 'button';
+        b.classList.toggle('active', state.lab.wageType === opt.k);
+        b.addEventListener('click', () => {
+          stopAutoPlay();
+          state.lab.wageType = opt.k;
+          renderInteractiveLab(item);
+        });
+        typeRow.appendChild(b);
+      });
+
+      const fields = el('div', 'wf-wage-grid');
+      function makeNumField(label, key) {
+        const wrap = el('label', 'field-label');
+        const input = el('input', 'field-input');
+        input.type = 'number';
+        input.min = '0';
+        input.value = String(state.lab[key]);
+        input.addEventListener('input', () => {
+          state.lab[key] = Math.max(0, Number(input.value) || 0);
+          updateWageOutput();
+        });
+        wrap.append(el('span', '', label), input);
+        return wrap;
+      }
+      fields.append(
+        makeNumField('Daily Rate (AUD)', 'dailyRate'),
+        makeNumField('Overtime Hours', 'otHours'),
+        makeNumField('OT Rate / Hr', 'otRate'),
+        makeNumField('Allowance − Deductions', 'allowance')
+      );
+      controls.append(typeRow, fields);
+
+      const out = el('div', 'wf-lab-output');
+      function updateWageOutput() {
+        const base = state.lab.wageType === 'full' ? state.lab.dailyRate : state.lab.wageType === 'half' ? state.lab.dailyRate / 2 : 0;
+        const ot = state.lab.otHours * state.lab.otRate;
+        const total = base + ot + state.lab.allowance - state.lab.deductions;
+        out.innerHTML = '';
+        const top = el('div');
+        top.append(
+          el('span', 'wf-io-label', 'Computed Daily Net Pay'),
+          el('div', 'wf-wage-total', `$${total.toFixed(2)} AUD`),
+          el('p', 'wf-insp-detail', `Base Pay ($${base.toFixed(2)}) + Overtime ($${ot.toFixed(2)}) + Net Allowance ($${state.lab.allowance.toFixed(2)})`)
+        );
+        const formula = el('div', 'wf-insp-box');
+        formula.append(
+          el('span', 'wf-io-label', 'Source Formula'),
+          el('span', 'wf-io-val', 'Base + (overtimeHours * overtimeHourlyRate) + allowance - deductions')
+        );
+        out.append(top, formula);
+      }
+      updateWageOutput();
+      grid.append(controls, out);
+      pane.append(header, grid);
+      return;
+    }
+
+    pane.hidden = true;
+    pane.innerHTML = '';
   }
 
   function renderBenchmark(wf) {
@@ -791,6 +1402,7 @@
       state.allWorkflowItems = [...data.experience, ...data.projects];
 
       renderHero(data);
+      openWorkflowModal(0, false);
       renderExperience(data);
       renderProjectFilters(data);
       renderProjects(data);
@@ -804,6 +1416,7 @@
 
     $('theme-toggle-btn').addEventListener('click', () => {
       applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      renderWorkflowStageOnly();
     });
     $('print-resume-btn').addEventListener('click', () => window.print());
     $('clear-skill-filter').addEventListener('click', () => {
@@ -811,12 +1424,8 @@
       applySkillHighlightState();
     });
 
-    $('open-workflows-btn').addEventListener('click', () => openWorkflowModal(0));
-    $('hero-workflow-cta').addEventListener('click', () => openWorkflowModal(0));
-    $('wf-close-btn').addEventListener('click', closeWorkflowModal);
-    $('workflow-modal').addEventListener('click', (e) => {
-      if (e.target === $('workflow-modal')) closeWorkflowModal();
-    });
+    $('open-workflows-btn').addEventListener('click', () => openWorkflowModal(state.wfModal.itemIndex, true));
+    $('hero-workflow-cta').addEventListener('click', () => openWorkflowModal(0, true));
 
     $('wf-play-btn').addEventListener('click', toggleAutoPlay);
     $('wf-prev-btn').addEventListener('click', () => {
@@ -831,6 +1440,11 @@
       const item = state.allWorkflowItems[state.wfModal.itemIndex];
       const steps = getStepsForItem(item, state.wfModal.subTabIndex);
       state.wfModal.stepIndex = (state.wfModal.stepIndex + 1) % steps.length;
+      renderWorkflowStageOnly();
+    });
+    $('wf-reset-btn').addEventListener('click', () => {
+      stopAutoPlay();
+      state.wfModal.stepIndex = 0;
       renderWorkflowStageOnly();
     });
 
@@ -874,7 +1488,6 @@
       if (e.key === 'Escape') {
         if (!$('cmd-backdrop').hidden) closeCmdPalette();
         else if (!$('contact-modal').hidden) closeContactModal();
-        else if (state.wfModal.open) closeWorkflowModal();
         return;
       }
 

@@ -34,6 +34,7 @@
       </a>
 
       <nav class="nav-links" aria-label="Primary sections">
+        <a href="#workflows">Workflows</a>
         <a href="#experience">Experience</a>
         <a href="#projects">Projects</a>
         <a href="#skills">Skills</a>
@@ -107,6 +108,80 @@
       <div id="hero-stats" class="quick-stats hero-stagger hero-stagger-delay-2"></div>
     </section>
 
+    <!-- Interactive Workflows & Pipelines Studio (Inline Flagship) -->
+    <section id="workflows" class="section wf-studio-section no-print" aria-labelledby="wf-studio-heading">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">Interactive Architecture Studio</span>
+          <h2 id="wf-studio-heading" class="section-title">
+            Real engineering <span class="wf-title-accent">workflows</span>, not just static bullets.
+          </h2>
+          <p class="section-sub">
+            Step through all 7 AI, deep learning, mobile, and search pipelines with live animated signal flow. Click any node to inspect inputs, transformations, outputs, and test interactive system labs.
+          </p>
+        </div>
+      </div>
+
+      <div id="wf-inline-switcher" class="wf-studio-tabs" role="tablist" aria-label="Select project workflow"></div>
+
+      <div class="wf-studio-card card-surface">
+        <!-- Toolbar -->
+        <div class="wf-studio-toolbar">
+          <div class="wf-studio-meta">
+            <div class="wf-studio-title-row">
+              <span id="wf-modal-kicker" class="entry-badge">Interactive Workflow Studio</span>
+              <a id="wf-repo-link" class="wf-ext-link" href="#" target="_blank" rel="noopener noreferrer" hidden>GitHub ↗</a>
+            </div>
+            <h3 id="wf-modal-title" class="wf-studio-title">Project Workflow</h3>
+            <p id="wf-description" class="wf-studio-desc"></p>
+          </div>
+
+          <div class="wf-sim-controls">
+            <button id="wf-play-btn" class="btn btn-primary btn-sm" type="button">⏸ Pause</button>
+            <button id="wf-prev-btn" class="btn btn-ghost btn-sm" type="button">← Prev</button>
+            <button id="wf-next-btn" class="btn btn-ghost btn-sm" type="button">Step →</button>
+            <button id="wf-reset-btn" class="btn btn-icon btn-icon-sm" type="button" title="Reset workflow" aria-label="Reset workflow">↺</button>
+          </div>
+        </div>
+
+        <!-- Optional Sub-Tabs (e.g., Perfectbase Crew) -->
+        <div id="wf-subtabs" class="wf-studio-subtabs" hidden></div>
+
+        <!-- Live Progress Caption & Stage Dots -->
+        <div class="wf-progress-bar">
+          <div class="wf-progress-caption-wrap">
+            <span id="wf-step-num" class="wf-step-badge">1</span>
+            <p id="wf-step-caption" class="wf-step-caption"></p>
+          </div>
+          <div id="wf-progress-dots" class="wf-progress-dots" aria-label="Workflow stage progress"></div>
+        </div>
+
+        <!-- Main Graph + Node Inspector Split -->
+        <div class="wf-studio-grid">
+          <div class="wf-graph-pane">
+            <div class="wf-graph-scroll">
+              <svg id="wf-svg-graph" class="wf-svg-graph" viewBox="0 0 1000 320" role="img" aria-label="Interactive workflow pipeline diagram"></svg>
+            </div>
+            <div class="wf-graph-foot">
+              <span id="wf-pattern" class="wf-pattern-inline"></span>
+              <span class="wf-graph-hint">Tip: Click any node to inspect its input, module, and output.</span>
+            </div>
+          </div>
+
+          <aside id="wf-inspector" class="wf-inspector-pane" aria-live="polite"></aside>
+        </div>
+
+        <!-- Bespoke Interactive Labs (Browser Surfer Guardrail / FixMyCity Dedup / Perfectbase Wage Calc) -->
+        <div id="wf-interactive-lab" class="wf-lab-pane" hidden></div>
+
+        <!-- Astra Cloud Agent Benchmark Interactive Chart -->
+        <div id="wf-benchmark" class="wf-benchmark-pane" hidden></div>
+
+        <!-- Tech Pillars Strip -->
+        <div id="wf-pillars" class="wf-pillars-pane" hidden></div>
+      </div>
+    </section>
+
     <!-- Experience Section -->
     <section id="experience" class="section">
       <div class="section-head">
@@ -172,56 +247,6 @@
       <span>Press <kbd class="kbd">Ctrl+P</kbd> to save PDF</span>
     </div>
   </footer>
-
-  <!-- Interactive Workflow Studio Modal -->
-  <div id="workflow-modal" class="modal-backdrop no-print" hidden>
-    <div class="workflow-dialog" role="dialog" aria-modal="true" aria-labelledby="wf-modal-title">
-      <div class="wf-dialog-header">
-        <div>
-          <span id="wf-modal-kicker" class="wf-kicker">Interactive Workflow Studio</span>
-          <h2 id="wf-modal-title" class="wf-title">Project Workflow</h2>
-        </div>
-        <div class="wf-header-actions">
-          <a id="wf-repo-link" class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener noreferrer" hidden>Open Link ↗</a>
-          <button id="wf-close-btn" class="btn btn-icon" type="button" aria-label="Close workflow studio">&times;</button>
-        </div>
-      </div>
-
-      <!-- Switcher across all 7 builds -->
-      <div id="wf-project-switcher" class="wf-switcher" role="tablist" aria-label="Select project workflow"></div>
-
-      <div class="wf-body">
-        <div class="wf-overview-bar">
-          <div>
-            <div id="wf-pattern" class="wf-pattern-pill"></div>
-            <p id="wf-description" class="wf-description"></p>
-          </div>
-          <div class="wf-sim-controls">
-            <button id="wf-prev-btn" class="btn btn-ghost btn-sm" type="button">← Prev</button>
-            <button id="wf-play-btn" class="btn btn-primary btn-sm" type="button">▶ Auto-Play</button>
-            <button id="wf-next-btn" class="btn btn-ghost btn-sm" type="button">Next →</button>
-          </div>
-        </div>
-
-        <!-- Optional sub-workflow tabs (e.g., Perfectbase Crew) -->
-        <div id="wf-subtabs" class="wf-subtabs" hidden></div>
-
-        <!-- Visual Interactive Pipeline Graph -->
-        <div class="wf-pipeline-scroll">
-          <div id="wf-pipeline" class="wf-pipeline" role="list"></div>
-        </div>
-
-        <!-- Stage Inspector Panel -->
-        <div id="wf-inspector" class="wf-inspector"></div>
-
-        <!-- Astra Cloud Agent Benchmark Interactive Chart -->
-        <div id="wf-benchmark" class="wf-benchmark" hidden></div>
-
-        <!-- Tech Pillars -->
-        <div id="wf-pillars" class="wf-pillars" hidden></div>
-      </div>
-    </div>
-  </div>
 
   <!-- Command Palette Modal -->
   <div id="cmd-backdrop" class="modal-backdrop no-print" hidden>
