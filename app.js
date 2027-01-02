@@ -1510,7 +1510,7 @@
     applyTheme(state.theme);
 
     try {
-      const res = await fetch('./data/resume.json');
+      const res = await fetch('./data/resume.json?v=3', { cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       state.data = data;
